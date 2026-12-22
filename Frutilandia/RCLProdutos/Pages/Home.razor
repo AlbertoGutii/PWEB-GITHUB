@@ -1,86 +1,162 @@
 @page "/"
-@* A Home das figuras do enunciado: carrossel de categorias, carrossel de produtos, a sugestão.
-   Está na RCLProdutos, por isso é a MESMA página na Web e no MAUI.
-   Só a página fala com a API (pelas interfaces); os componentes só recebem dados. *@
-@inject ICategoriasApi CategoriasApi
-@inject IProdutosApi ProdutosApi
+@inject IMyHotelsApi MyHotelsApi
+@using System.Globalization
 
-<PageTitle>FrutiLândia</PageTitle>
+<PageTitle>MyHotels | Alojamentos</PageTitle>
 
-@if (erro is not null)
-{
-    <div class="alert alert-danger d-flex align-items-center gap-3" role="alert">
-        <span class="flex-grow-1">@erro</span>
-        <button class="btn btn-outline-danger" @onclick="CarregarAsync">Tentar outra vez</button>
-    </div>
-}
-else if (categorias is null || produtos is null)
-{
-    <Carregando Texto="A abrir a loja..." />
-}
-else
-{
-    <Carrossel Itens="categorias">
-        <ItemTemplate Context="categoria">
-            <CartaoCategoria Categoria="categoria" />
-        </ItemTemplate>
-    </Carrossel>
+<main class="myhotels-home">
+    <section class="myhotels-hero">
+        <p class="myhotels-eyebrow">MYHOTELS</p>
+        <h1>Encontre o alojamento ideal para a sua próxima viagem.</h1>
+        <p>Explore hotéis e apartamentos, conheça os alojamentos disponíveis e escolha onde começa a sua próxima experiência.</p>
+    </section>
 
-    <Carrossel Itens="produtos" MostrarIndicadores="true">
-        <ItemTemplate Context="produto">
-            <CartaoProduto Produto="produto" />
-        </ItemTemplate>
-        <Vazio>
-            <p>A loja ainda não tem produtos. Volta mais tarde.</p>
-        </Vazio>
-    </Carrossel>
-
-    @if (sugestao is not null)
+    @if (!string.IsNullOrWhiteSpace(erro))
     {
-        <Sugestao Produto="sugestao" />
+        <div class="alert alert-danger" role="alert">
+            @erro
+            <button class="btn btn-outline-danger ms-3" @onclick="CarregarAsync">Tentar novamente</button>
+        </div>
     }
-}
+    else if (a carregar)
+    {
+        <p class="myhotels-loading">A carregar os alojamentos...</p>
+    }
+    else
+    {
+        @if (destaque is not null)
+        {
+            <section class="myhotels-destaque">
+                <div>
+                    <span class="myhotels-etiqueta">Sugestão em destaque</span>
+                    <h2>@destaque.Nome</h2>
+                    <p>@destaque.Hotel.Nome · @destaque.Hotel.Localidade</p>
+                    <p>@destaque.Descricao</p>
+                    <strong>@destaque.PrecoPorNoite.ToString("C", CulturaPortuguesa) <small>/ noite</small></strong>
+                </div>
+            </section>
+        }
+
+        <section class="myhotels-seccao">
+            <div class="myhotels-titulo">
+                <div>
+                    <span class="myhotels-etiqueta">Os nossos destinos</span>
+                    <h2>Hotéis e aparthotéis</h2>
+                </div>
+                <span>@(hoteis?.Count ?? 0) alojamentos turísticos</span>
+            </div>
+
+            @if (hoteis is { Count: > 0 })
+            {
+                <div class="myhotels-grelha">
+                    @foreach (var hotel in hoteis)
+                    {
+                        <article class="myhotels-cartao">
+                            <div class="myhotels-imagem">
+                                @if (!string.IsNullOrWhiteSpace(hotel.UrlImagem))
+                                {
+                                    <img src="@hotel.UrlImagem" alt="@hotel.Nome" />
+                                }
+                                else
+                                {
+                                    <span>MYHOTELS</span>
+                                }
+                            </div>
+                            <div class="myhotels-cartao-corpo">
+                                <p class="myhotels-local">@hotel.Localidade</p>
+                                <h3>@hotel.Nome</h3>
+                                <p>@hotel.Descricao</p>
+                                <span>@hotel.TotalAlojamentos alojamentos disponíveis</span>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+            else
+            {
+                <p>De momento, não existem hotéis disponíveis.</p>
+            }
+        </section>
+
+        <section class="myhotels-seccao">
+            <div class="myhotels-titulo">
+                <div>
+                    <span class="myhotels-etiqueta">Descubra a oferta</span>
+                    <h2>Alojamentos disponíveis</h2>
+                </div>
+                <span>@(alojamentos?.Count ?? 0) opções</span>
+            </div>
+
+            @if (alojamentos is { Count: > 0 })
+            {
+                <div class="myhotels-grelha">
+                    @foreach (var alojamento in alojamentos)
+                    {
+                        <article class="myhotels-cartao">
+                            <div class="myhotels-imagem">
+                                @if (!string.IsNullOrWhiteSpace(alojamento.UrlImagem))
+                                {
+                                    <img src="@alojamento.UrlImagem" alt="@alojamento.Nome" />
+                                }
+                                else
+                                {
+                                    <span>ALOJAMENTO</span>
+                                }
+                            </div>
+                            <div class="myhotels-cartao-corpo">
+                                <p class="myhotels-local">@alojamento.Hotel.Nome · @alojamento.Hotel.Localidade</p>
+                                <h3>@alojamento.Nome</h3>
+                                <p>@alojamento.Descricao</p>
+                                <div class="myhotels-cartao-rodape">
+                                    <span>@alojamento.Categoria.Nome · até @alojamento.Capacidade pessoas</span>
+                                    <strong>@alojamento.PrecoPorNoite.ToString("C", CulturaPortuguesa) <small>/ noite</small></strong>
+                                </div>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+            else
+            {
+                <p>Não existem alojamentos disponíveis para apresentar.</p>
+            }
+        </section>
+    }
+</main>
 
 @code {
-    private List<CategoriaDto>? categorias;
-    private List<ProdutoDto>? produtos;
-    private ProdutoDto? sugestao;
+    private static readonly CultureInfo CulturaPortuguesa = CultureInfo.GetCultureInfo("pt-PT");
+    private List<HotelMyHotelsDto>? hoteis;
+    private List<AlojamentoMyHotelsDto>? alojamentos;
+    private AlojamentoMyHotelsDto? destaque;
     private string? erro;
+    private bool aCarregar = true;
 
     protected override Task OnInitializedAsync() => CarregarAsync();
 
     private async Task CarregarAsync()
     {
+        aCarregar = true;
         erro = null;
-        categorias = null;
-        produtos = null;
 
-        // Os dois pedidos ao mesmo tempo: arrancam os dois, e só depois se espera pelos dois.
-        // (Um a seguir ao outro demorava a soma dos dois tempos.)
-        var pedidoCategorias = CategoriasApi.ObterTodasAsync();
-        var pedidoProdutos = ProdutosApi.ObterTodosAsync();
-        await Task.WhenAll(pedidoCategorias, pedidoProdutos);
+        var pedidoHoteis = MyHotelsApi.ObterHoteisAsync();
+        var pedidoAlojamentos = MyHotelsApi.ObterAlojamentosAsync();
+        var pedidoDestaque = MyHotelsApi.ObterDestaqueAsync();
 
-        var rCategorias = pedidoCategorias.Result;
-        var rProdutos = pedidoProdutos.Result;
+        await Task.WhenAll(pedidoHoteis, pedidoAlojamentos, pedidoDestaque);
 
-        if (!rCategorias.Sucesso || !rProdutos.Sucesso)
+        if (!pedidoHoteis.Result.Sucesso || !pedidoAlojamentos.Result.Sucesso)
         {
-            // A mensagem já vem em português, do catálogo MensagensErro.
-            erro = rCategorias.Sucesso ? rProdutos.Mensagem : rCategorias.Mensagem;
+            erro = pedidoHoteis.Result.Sucesso
+                ? pedidoAlojamentos.Result.Mensagem
+                : pedidoHoteis.Result.Mensagem;
+            aCarregar = false;
             return;
         }
 
-        // "Todos" (id 0) primeiro, depois as categorias pela Ordem da Gestão de Loja.
-        categorias = [new CategoriaDto { Id = 0, Nome = "Todos" }, .. rCategorias.Dados!.OrderBy(c => c.Ordem)];
-        produtos = rProdutos.Dados!;
-
-        // A sugestão sai dos produtos que já temos (sem outro pedido):
-        // um disponível, de preferência mais vendido, senão em promoção.
-        sugestao = produtos
-            .Where(p => p.Disponivel)
-            .OrderByDescending(p => p.MaisVendido)
-            .ThenByDescending(p => p.Promocao)
-            .FirstOrDefault();
+        hoteis = pedidoHoteis.Result.Dados ?? [];
+        alojamentos = pedidoAlojamentos.Result.Dados ?? [];
+        destaque = pedidoDestaque.Result.Sucesso ? pedidoDestaque.Result.Dados : null;
+        aCarregar = false;
     }
 }
