@@ -94,19 +94,10 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     try
     {
-        // Extra da ficha 5: antes de usar a base de dados, confirmar que existe e que
-        // tem todas as migrations aplicadas. Se não existir, contam todas como pendentes.
-        // Sem esta verificação, a aplicação parava mais abaixo com um erro de SQL
-        // ("Cannot open database", "Invalid column name") difícil de perceber.
+        // Atualiza automaticamente o esquema da base de dados antes de inserir os dados iniciais.
+        // Assim, a primeira execução cria também as tabelas de hotéis, alojamentos e reservas.
         var context = services.GetRequiredService<ApplicationDbContext>();
-        var pendentes = await context.Database.GetPendingMigrationsAsync();
-        if (pendentes.Any())
-        {
-            throw new InvalidOperationException(
-                "A base de dados não existe ou não está atualizada. Faltam as migrations: "
-                + string.Join(", ", pendentes)
-                + ". Correr Update-Database no Console do Gerenciador de Pacotes.");
-        }
+        await context.Database.MigrateAsync();
 
         // Pedir os dois serviços ao contentor de injeção de dependências.
         var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
