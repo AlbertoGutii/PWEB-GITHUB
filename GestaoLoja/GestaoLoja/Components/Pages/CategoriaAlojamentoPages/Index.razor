@@ -1,0 +1,31 @@
+@page "/categorias-alojamento"
+@attribute [Authorize(Roles = "Admin,Gestor")]
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+
+<PageTitle>Categorias de alojamento | MyHotels</PageTitle>
+<div class="container py-4">
+    <h1>Categorias de alojamento</h1>
+    <p class="text-muted">Organização dos tipos de alojamento disponíveis.</p>
+    @if (categorias is null) { <p>A carregar as categorias...</p> }
+    else
+    {
+        <table class="table table-striped">
+            <thead><tr><th>Nome</th><th>Descrição</th><th>Ordem</th><th>Estado</th></tr></thead>
+            <tbody>
+                @foreach (var c in categorias)
+                {
+                    <tr><td>@c.Nome</td><td>@c.Descricao</td><td>@c.Ordem</td><td>@(c.Ativa ? "Ativa" : "Inativa")</td></tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+@code {
+    private List<CategoriaAlojamento>? categorias;
+    protected override async Task OnInitializedAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        categorias = await db.CategoriasAlojamento.OrderBy(c => c.Ordem).ToListAsync();
+    }
+}
