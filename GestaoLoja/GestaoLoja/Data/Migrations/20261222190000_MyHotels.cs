@@ -119,6 +119,16 @@ public partial class MyHotels : Migration
         migrationBuilder.CreateIndex("IX_Reservas_Numero", "Reservas", "Numero", unique: true);
         migrationBuilder.CreateIndex("IX_LinhasReserva_AlojamentoId", "LinhasReserva", "AlojamentoId");
         migrationBuilder.CreateIndex("IX_LinhasReserva_ReservaId", "LinhasReserva", "ReservaId");
+
+        // Remover as tabelas exclusivas da antiga loja. As tabelas de Identity e Moradas mantêm-se.
+        migrationBuilder.DropTable(name: "AcoesEncomenda");
+        migrationBuilder.DropTable(name: "LinhasEncomenda");
+        migrationBuilder.DropTable(name: "CarrinhoItens");
+        migrationBuilder.DropTable(name: "Favoritos");
+        migrationBuilder.DropTable(name: "Encomendas");
+        migrationBuilder.DropTable(name: "Produtos");
+        migrationBuilder.DropTable(name: "Categorias");
+        migrationBuilder.DropTable(name: "ModosEntrega");
     }
 
     protected override void Down(MigrationBuilder migrationBuilder)
