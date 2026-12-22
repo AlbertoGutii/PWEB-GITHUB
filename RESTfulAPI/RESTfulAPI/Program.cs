@@ -159,7 +159,7 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "MyHotels | API REST",
         Version = "v1",
-        Description = "Categorias, produtos, modos de entrega, contas (com token JWT), favoritos e carrinho, em JSON. Os erros vêm em ProblemDetails, com um \"codigo\"."
+        Description = "Catálogo de hotéis e alojamentos, reservas e contas de utilizador, em JSON. A autenticação utiliza tokens JWT."
     });
     var ficheiroXml = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
     options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, ficheiroXml));
