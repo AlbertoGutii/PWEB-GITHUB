@@ -141,3 +141,32 @@ h1:focus {
         z-index: 1;
     }
 }
+
+/* Identidade visual MyHotels */
+.myhotels-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: .8rem clamp(1rem, 4vw, 3.5rem);
+    background: #ffffff;
+    border-bottom: 1px solid #e4ecea;
+    box-shadow: 0 3px 16px rgba(24, 55, 55, .05);
+}
+.myhotels-topbar .topbar-marca { display: inline-flex; align-items: center; gap: .65rem; color: #174e4b; font-size: 1.35rem; font-weight: 800; text-decoration: none; }
+.myhotels-marca-simbolo { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .7rem; background: #174e4b; color: #fff; }
+.myhotels-navegacao { display: flex; align-items: center; gap: 1.5rem; }
+.myhotels-navegacao a { color: #43565a; font-weight: 600; text-decoration: none; }
+.myhotels-navegacao a:hover { color: #1c7770; }
+.myhotels-topbar .topbar-conta { display: flex; align-items: center; gap: .65rem; }
+.myhotels-topbar .topbar-botao { display: inline-flex; align-items: center; justify-content: center; padding: .55rem 1rem; border-radius: .65rem; font-weight: 650; text-decoration: none; }
+.myhotels-topbar .topbar-entrar { border: 1px solid #cbdad6; color: #174e4b; background: #fff; }
+.myhotels-topbar .topbar-registar { border: 1px solid #174e4b; color: #fff; background: #174e4b; }
+@media (max-width: 760px) {
+    .myhotels-topbar { flex-wrap: wrap; }
+    .myhotels-navegacao { order: 3; width: 100%; justify-content: center; gap: 1rem; }
+    .myhotels-topbar .topbar-conta { margin-left: auto; }
+}
