@@ -25,6 +25,7 @@ builder.Services.AddHttpClient(AppConfig.ApiClientName, client =>
 // Os serviços da API (RCLAPI): a página pede a interface, recebe esta classe.
 builder.Services.AddScoped<ICategoriasApi, CategoriasApi>();
 builder.Services.AddScoped<IProdutosApi, ProdutosApi>();
+builder.Services.AddScoped<IMyHotelsApi, MyHotelsApi>();
 
 // O estado dos favoritos e do carrinho. Scoped: na Web, um por separador do browser; no MAUI, um para a app.
 // A.6: só no dispositivo (localStorage). B.10: FavoritosEstado e CarrinhoEstado escolhem o destino
