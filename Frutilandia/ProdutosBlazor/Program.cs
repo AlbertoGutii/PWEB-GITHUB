@@ -61,7 +61,7 @@ builder.Services.AddScoped<ISessaoUtilizador, SessaoWeb>();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
-        options.Cookie.Name = "FrutiLandia.Sessao";
+        options.Cookie.Name = "MyHotels.Sessao";
         // HttpOnly: o JavaScript do browser não o consegue ler (um script malicioso não o rouba).
         options.Cookie.HttpOnly = true;
         // Secure: só viaja por https.
