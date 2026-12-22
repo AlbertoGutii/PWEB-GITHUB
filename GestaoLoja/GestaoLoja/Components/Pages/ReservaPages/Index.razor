@@ -1,0 +1,35 @@
+@page "/reservas"
+@attribute [Authorize(Roles = "Admin,Gestor")]
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+
+<PageTitle>Reservas | MyHotels</PageTitle>
+<div class="container py-4">
+    <h1>Reservas</h1>
+    <p class="text-muted">Consulte as reservas efetuadas pelos clientes.</p>
+    @if (reservas is null) { <p>A carregar as reservas...</p> }
+    else if (reservas.Count == 0) { <div class="alert alert-info">Ainda não existem reservas.</div> }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead><tr><th>Número</th><th>Cliente</th><th>Entrada</th><th>Saída</th><th>Total</th><th>Estado</th></tr></thead>
+                <tbody>
+                    @foreach (var r in reservas)
+                    {
+                        <tr><td>@r.Numero</td><td>@r.NomeCliente<br /><small>@r.EmailCliente</small></td><td>@r.DataEntrada.ToString("dd/MM/yyyy")</td><td>@r.DataSaida.ToString("dd/MM/yyyy")</td><td>@r.Total.ToString("C", Cultura)</td><td>@r.Estado</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+@code {
+    private static readonly System.Globalization.CultureInfo Cultura = System.Globalization.CultureInfo.GetCultureInfo("pt-PT");
+    private List<Reserva>? reservas;
+    protected override async Task OnInitializedAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        reservas = await db.Reservas.OrderByDescending(r => r.DataCriacao).ToListAsync();
+    }
+}
