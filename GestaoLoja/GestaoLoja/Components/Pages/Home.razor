@@ -1,10 +1,40 @@
-﻿@* @page "/": esta é a página da raiz do site, a que abre em https://localhost:7166/ *@
 @page "/"
+@using Microsoft.EntityFrameworkCore
+@using GestaoLoja.Entities
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
 
-@* Título do separador do browser: o nome da loja, que vem do AppConfig (ficha 3, alínea 3.h). *@
-<PageTitle>@AppConfig.tituloHomePage</PageTitle>
+<PageTitle>MyHotels | Gestão</PageTitle>
 
-@* A imagem está em wwwroot/img (ficha 3, alínea 3.n). O UseStaticFiles do Program.cs
-   entrega-a em /img/frutaria.jpg: o endereço não inclui "wwwroot".
-   O tamanho vem da classe imagem-home, no Home.razor.css: acompanha o tamanho da janela. *@
-<img src="/img/frutaria.jpg" class="imagem-home" alt="@AppConfig.tituloHomePage" />
+<div class="container py-4">
+    <h1>MyHotels — Painel de gestão</h1>
+    <p class="text-muted">Gestão centralizada de hotéis, alojamentos e reservas.</p>
+
+    @if (aCarregar)
+    {
+        <p>A carregar os indicadores...</p>
+    }
+    else
+    {
+        <div class="row g-3">
+            <div class="col-md-3"><div class="card card-body"><span>Hotéis ativos</span><strong class="fs-2">@totalHoteis</strong></div></div>
+            <div class="col-md-3"><div class="card card-body"><span>Alojamentos disponíveis</span><strong class="fs-2">@totalAlojamentos</strong></div></div>
+            <div class="col-md-3"><div class="card card-body"><span>Reservas</span><strong class="fs-2">@totalReservas</strong></div></div>
+            <div class="col-md-3"><div class="card card-body"><span>Clientes registados</span><strong class="fs-2">@totalClientes</strong></div></div>
+        </div>
+    }
+</div>
+
+@code {
+    private bool aCarregar = true;
+    private int totalHoteis, totalAlojamentos, totalReservas, totalClientes;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        totalHoteis = await db.Hoteis.CountAsync(h => h.Ativo);
+        totalAlojamentos = await db.Alojamentos.CountAsync(a => a.DisponivelParaReserva);
+        totalReservas = await db.Reservas.CountAsync();
+        totalClientes = await db.Users.CountAsync(u => u.Estado == EstadoUtilizador.Activo);
+        aCarregar = false;
+    }
+}
