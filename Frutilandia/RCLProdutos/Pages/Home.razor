@@ -111,7 +111,7 @@
                                     <span>@alojamento.Categoria.Nome · até @alojamento.Capacidade pessoas</span>
                                     <strong>@alojamento.PrecoPorNoite.ToString("C", CulturaPortuguesa) <small>/ noite</small></strong>
                                 </div>
-                                <a class="btn btn-primary mt-3" href="@($"/reservar/{alojamento.Id}")">Reservar</a>
+                                <a class="btn btn-primary mt-3" href="@("/reservar/" + alojamento.Id)">Reservar</a>
                             </div>
                         </article>
                     }
