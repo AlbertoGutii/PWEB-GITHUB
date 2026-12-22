@@ -3,7 +3,7 @@ using RESTfulAPI.Data;
 
 namespace RESTfulAPI.DTOs;
 
-// O que entra no POST /api/auth/registar: um cliente novo da FrutiLândia.
+// O que entra no POST /api/auth/registar: um cliente novo da MyHotels.
 // Não traz role nem estado: quem decide é a API (Cliente, Activo). Se viessem do cliente,
 // bastava mandar "role": "Admin" para ficar Admin.
 // As regras da palavra-passe (maiúscula, algarismo, símbolo...) são as do Identity:
@@ -30,7 +30,7 @@ public class RegistarDto
     public string Email { get; set; } = "";
 
     /// <summary>A palavra-passe: pelo menos 6 carateres, com maiúscula, minúscula, algarismo e símbolo.</summary>
-    /// <example>Fruta.2026</example>
+    /// <example>MyHotels.2026</example>
     [Required(ErrorMessage = "A palavra-passe é obrigatória.")]
     public string Password { get; set; } = "";
 
