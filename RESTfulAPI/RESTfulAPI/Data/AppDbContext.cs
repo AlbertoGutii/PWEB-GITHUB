@@ -27,6 +27,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<LinhaEncomenda> LinhasEncomenda { get; set; }
     // Aula C: o histórico das encomendas.
     public DbSet<AcaoEncomenda> AcoesEncomenda { get; set; }
+    public DbSet<Hotel> Hoteis { get; set; }
+    public DbSet<CategoriaAlojamento> CategoriasAlojamento { get; set; }
+    public DbSet<Alojamento> Alojamentos { get; set; }
+    public DbSet<Reserva> Reservas { get; set; }
+    public DbSet<LinhaReserva> LinhasReserva { get; set; }
 
     // Chamado uma vez, quando o EF Core monta o modelo: aqui descrevem-se as regras
     // que os atributos das classes não conseguem dizer (índices, restrições).
@@ -91,5 +96,25 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
         });
         builder.Entity<AcaoEncomenda>().HasOne(a => a.encomenda).WithMany(e => e.acoes)
             .HasForeignKey(a => a.EncomendaId).OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<Hotel>().HasIndex(h => h.Nome).IsUnique();
+        builder.Entity<CategoriaAlojamento>().HasIndex(c => c.Nome).IsUnique();
+        builder.Entity<Reserva>().HasIndex(r => r.Numero).IsUnique();
+        builder.Entity<Alojamento>().HasOne(a => a.Hotel).WithMany(h => h.Alojamentos)
+            .HasForeignKey(a => a.HotelId).OnDelete(DeleteBehavior.Restrict);
+        builder.Entity<Alojamento>().HasOne(a => a.Categoria).WithMany(c => c.Alojamentos)
+            .HasForeignKey(a => a.CategoriaAlojamentoId).OnDelete(DeleteBehavior.Restrict);
+        builder.Entity<Reserva>().HasOne<ApplicationUser>().WithMany()
+            .HasForeignKey(r => r.ClienteId).OnDelete(DeleteBehavior.Restrict);
+        builder.Entity<LinhaReserva>().HasOne(l => l.Reserva).WithMany(r => r.Linhas)
+            .HasForeignKey(l => l.ReservaId).OnDelete(DeleteBehavior.Cascade);
+        builder.Entity<LinhaReserva>().HasOne(l => l.Alojamento).WithMany(a => a.LinhasReserva)
+            .HasForeignKey(l => l.AlojamentoId).OnDelete(DeleteBehavior.Restrict);
+        builder.Entity<Reserva>().ToTable(t => t.HasCheckConstraint(
+            "CK_Reservas_Datas", "[DataSaida] > [DataEntrada]"));
+        builder.Entity<Reserva>().ToTable(t => t.HasCheckConstraint(
+            "CK_Reservas_Total", "[Total] >= 0"));
+        builder.Entity<LinhaReserva>().ToTable(t => t.HasCheckConstraint(
+            "CK_LinhasReserva_Quantidade", "[Quantidade] > 0"));
     }
 }
