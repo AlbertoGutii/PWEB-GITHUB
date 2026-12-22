@@ -1,0 +1,95 @@
+@page "/reservas"
+@attribute [Authorize]
+@inject IMyHotelsApi MyHotelsApi
+
+<PageTitle>As minhas reservas | MyHotels</PageTitle>
+
+<div class="myhotels-home">
+    <section class="myhotels-seccao">
+        <span class="myhotels-etiqueta">A sua área pessoal</span>
+        <h1>As minhas reservas</h1>
+        <p>Consulte as suas estadias e acompanhe o estado de cada reserva.</p>
+
+        @if (aCarregar)
+        {
+            <p>A carregar as suas reservas...</p>
+        }
+        else if (!string.IsNullOrWhiteSpace(erro))
+        {
+            <div class="alert alert-danger">@erro</div>
+        }
+        else if (reservas.Count == 0)
+        {
+            <div class="alert alert-info">Ainda não tem reservas. Explore os nossos alojamentos e planeie a sua próxima estadia.</div>
+            <a class="btn btn-primary" href="/#alojamentos">Explorar alojamentos</a>
+        }
+        else
+        {
+            <div class="d-grid gap-3">
+                @foreach (var reserva in reservas)
+                {
+                    <article class="card">
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap justify-content-between gap-2">
+                                <div>
+                                    <span class="text-muted">Reserva @reserva.Numero</span>
+                                    <h2 class="h5 mt-1">@string.Join(", ", reserva.Linhas.Select(l => l.NomeHotel).Distinct())</h2>
+                                </div>
+                                <strong>@reserva.Estado</strong>
+                            </div>
+                            <p class="mb-1">Entrada: @reserva.DataEntrada.ToString("dd/MM/yyyy")</p>
+                            <p class="mb-1">Saída: @reserva.DataSaida.ToString("dd/MM/yyyy")</p>
+                            @foreach (var linha in reserva.Linhas)
+                            {
+                                <p class="mb-1">@linha.NomeAlojamento · @linha.Quantidade unidade(s)</p>
+                            }
+                            <div class="d-flex flex-wrap justify-content-between align-items-center mt-3">
+                                <strong>@reserva.Total.ToString("C", Cultura)</strong>
+                                @if (reserva.Estado == EstadoReserva.AguardaPagamento)
+                                {
+                                    <button class="btn btn-primary" disabled="@aPagar.Contains(reserva.Id)" @onclick="() => PagarAsync(reserva.Id)">
+                                        @(aPagar.Contains(reserva.Id) ? "A confirmar..." : "Confirmar pagamento de demonstração")
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+</div>
+
+@code {
+    private static readonly System.Globalization.CultureInfo Cultura = System.Globalization.CultureInfo.GetCultureInfo("pt-PT");
+    private List<ReservaMyHotelsDto> reservas = [];
+    private readonly HashSet<int> aPagar = [];
+    private string? erro;
+    private bool aCarregar = true;
+
+    protected override async Task OnInitializedAsync() => await CarregarAsync();
+
+    private async Task CarregarAsync()
+    {
+        aCarregar = true;
+        var resultado = await MyHotelsApi.ObterMinhasReservasAsync();
+        if (resultado.Sucesso)
+        {
+            reservas = resultado.Dados ?? [];
+            erro = null;
+        }
+        else erro = resultado.Mensagem;
+        aCarregar = false;
+    }
+
+    private async Task PagarAsync(int id)
+    {
+        aPagar.Add(id);
+        var resultado = await MyHotelsApi.ConfirmarPagamentoAsync(id);
+        aPagar.Remove(id);
+        if (!resultado.Sucesso)
+            erro = resultado.Mensagem;
+        else
+            await CarregarAsync();
+    }
+}
