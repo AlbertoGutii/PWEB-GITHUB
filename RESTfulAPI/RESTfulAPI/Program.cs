@@ -157,7 +157,7 @@ builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "RESTfulAPI · Frutaria",
+        Title = "MyHotels | API REST",
         Version = "v1",
         Description = "Categorias, produtos, modos de entrega, contas (com token JWT), favoritos e carrinho, em JSON. Os erros vêm em ProblemDetails, com um \"codigo\"."
     });
