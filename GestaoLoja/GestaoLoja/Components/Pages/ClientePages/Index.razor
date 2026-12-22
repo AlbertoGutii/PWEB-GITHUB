@@ -1,0 +1,63 @@
+@page "/clientes"
+@attribute [Authorize(Roles = "Admin,Gestor")]
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+
+<PageTitle>Clientes | MyHotels</PageTitle>
+<div class="container py-4">
+    <h1>Clientes</h1>
+    <p class="text-muted">Contas de clientes registadas na plataforma.</p>
+    @if (clientes is null) { <p>A carregar os clientes...</p> }
+    else if (clientes.Count == 0) { <div class="alert alert-info">Ainda não existem clientes registados.</div> }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead><tr><th>Nome</th><th>Email</th><th>Telemóvel</th><th>Estado da conta</th><th>Registo</th></tr></thead>
+                <tbody>
+                    @foreach (var cliente in clientes)
+                    {
+                        <tr>
+                            <td>@cliente.Nome @cliente.Apelido</td>
+                            <td>@cliente.Email</td>
+                            <td>@cliente.Telefone</td>
+                            <td>@cliente.Estado</td>
+                            <td>@cliente.DataRegisto.ToString("dd/MM/yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+@code {
+    private List<ClienteLinha>? clientes;
+    protected override async Task OnInitializedAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        clientes = await db.Users
+            .Where(u => db.UserRoles.Any(ur => ur.UserId == u.Id
+                && db.Roles.Any(role => role.Id == ur.RoleId && role.Name == "Cliente")))
+            .OrderBy(u => u.Nome)
+            .Select(u => new ClienteLinha
+            {
+                Nome = u.Nome,
+                Apelido = u.Apelido,
+                Email = u.Email,
+                Telefone = u.PhoneNumber,
+                Estado = u.Estado,
+                DataRegisto = u.DataRegisto
+            })
+            .ToListAsync();
+    }
+
+    private class ClienteLinha
+    {
+        public string? Nome { get; set; }
+        public string? Apelido { get; set; }
+        public string? Email { get; set; }
+        public string? Telefone { get; set; }
+        public string Estado { get; set; } = "";
+        public DateTime DataRegisto { get; set; }
+    }
+}
