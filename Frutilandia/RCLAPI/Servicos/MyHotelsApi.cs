@@ -2,7 +2,7 @@ using RCLAPI.DTOs;
 
 namespace RCLAPI.Servicos;
 
-public class MyHotelsApi(IHttpClientFactory fabrica) : ApiClienteBase(fabrica), IMyHotelsApi
+public class MyHotelsApi(IHttpClientFactory fabrica, ISessaoUtilizador sessao) : ApiClienteBase(fabrica, sessao), IMyHotelsApi
 {
     public Task<ResultadoApi<List<HotelMyHotelsDto>>> ObterHoteisAsync() =>
         GetAsync<List<HotelMyHotelsDto>>("api/myhotels/hoteis");
@@ -18,4 +18,13 @@ public class MyHotelsApi(IHttpClientFactory fabrica) : ApiClienteBase(fabrica), 
 
     public Task<ResultadoApi<AlojamentoMyHotelsDto>> ObterDestaqueAsync() =>
         GetAsync<AlojamentoMyHotelsDto>("api/myhotels/destaque");
+
+    public Task<ResultadoApi<List<ReservaMyHotelsDto>>> ObterMinhasReservasAsync() =>
+        GetAsync<List<ReservaMyHotelsDto>>("api/myhotels/reservas/minhas");
+
+    public Task<ResultadoApi<ReservaCriadaMyHotelsDto>> CriarReservaAsync(CriarReservaMyHotelsDto reserva) =>
+        PostAsync<ReservaCriadaMyHotelsDto>("api/myhotels/reservas", reserva);
+
+    public Task<ResultadoApi<PagamentoSimuladoMyHotelsDto>> ConfirmarPagamentoAsync(int reservaId) =>
+        PostAsync<PagamentoSimuladoMyHotelsDto>($"api/myhotels/reservas/{reservaId}/pagamento-simulado", null);
 }
