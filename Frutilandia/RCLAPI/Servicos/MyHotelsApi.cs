@@ -16,6 +16,9 @@ public class MyHotelsApi(IHttpClientFactory fabrica, ISessaoUtilizador sessao) :
         return GetAsync<List<AlojamentoMyHotelsDto>>("api/myhotels/alojamentos" + query);
     }
 
+    public Task<ResultadoApi<AlojamentoMyHotelsDto>> ObterAlojamentoAsync(int id) =>
+        GetAsync<AlojamentoMyHotelsDto>($"api/myhotels/alojamentos/{id}");
+
     public Task<ResultadoApi<AlojamentoMyHotelsDto>> ObterDestaqueAsync() =>
         GetAsync<AlojamentoMyHotelsDto>("api/myhotels/destaque");
 
