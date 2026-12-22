@@ -1,7 +1,7 @@
 namespace RCLAPI;
 
-// A configuração da FrutiLândia, num só sítio.
-// As duas apps (ProdutosMAUI e ProdutosBlazor) leem daqui.
+// Configuração central da aplicação MyHotels.
+// As aplicações Web e MAUI utilizam estes valores.
 public static class AppConfig
 {
     // Onde está a RESTfulAPI (ficha 6)?
