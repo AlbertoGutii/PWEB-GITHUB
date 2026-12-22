@@ -72,86 +72,96 @@ public static class Inicializacao
         }
     }
 
-    // Povoamento da loja (extra da ficha 5): modos de entrega, categorias e produtos
-    // de exemplo, para não se perder tempo a inseri-los à mão.
-    // Só corre se ainda não houver categorias: nunca duplica dados.
-    // As imagens são lidas da pasta wwwroot/img/seed (Ficha5_imagens_exemplo.zip).
+    // Dados iniciais de demonstração para a plataforma MyHotels.
+    // Só são inseridos quando ainda não existem hotéis.
     public static async Task CriaDadosExemplo(ApplicationDbContext context, string pastaImagens)
     {
-        if (await context.Categorias.AnyAsync())
-        {
+        if (await context.Hoteis.AnyAsync())
             return;
-        }
 
-        // Lê uma imagem da pasta. Se o ficheiro não existir, o registo fica sem imagem.
-        byte[]? Le(string ficheiro)
+        var categoriaHotel = new CategoriaAlojamento { Nome = "Quartos", Descricao = "Quartos confortáveis para estadias curtas.", Ordem = 1 };
+        var categoriaSuite = new CategoriaAlojamento { Nome = "Suites", Descricao = "Alojamentos espaçosos com comodidades adicionais.", Ordem = 2 };
+        var categoriaApartamento = new CategoriaAlojamento { Nome = "Apartamentos", Descricao = "Apartamentos equipados para estadias independentes.", Ordem = 3 };
+
+        var hotelCoimbra = new Hotel
         {
-            var caminho = Path.Combine(pastaImagens, ficheiro);
-            return File.Exists(caminho) ? File.ReadAllBytes(caminho) : null;
-        }
+            Nome = "Hotel Mondego",
+            Localidade = "Coimbra",
+            Morada = "Largo das Ameias, Coimbra",
+            Descricao = "Uma estadia acolhedora no centro histórico de Coimbra.",
+            Ativo = true
+        };
+        var hotelPorto = new Hotel
+        {
+            Nome = "Porto Riverside Hotel",
+            Localidade = "Porto",
+            Morada = "Cais da Ribeira, Porto",
+            Descricao = "Desfrute da cidade junto ao rio Douro.",
+            Ativo = true
+        };
+        var hotelLisboa = new Hotel
+        {
+            Nome = "Lisboa Garden Stay",
+            Localidade = "Lisboa",
+            Morada = "Avenida da Liberdade, Lisboa",
+            Descricao = "Conforto e tranquilidade no coração de Lisboa.",
+            Ativo = true
+        };
 
-        // Modos de disponibilização.
-        var kg = new ModoEntrega { Nome = "Kg", Detalhe = "Vendido ao quilo" };
-        var lt = new ModoEntrega { Nome = "Lt", Detalhe = "Vendido ao litro" };
-        var uni = new ModoEntrega { Nome = "Uni", Detalhe = "Vendido à unidade" };
-        var pack6 = new ModoEntrega { Nome = "Pack 6", Detalhe = "Embalagem de 6 unidades" };
-        context.ModosEntrega.AddRange(kg, lt, uni, pack6);
+        context.CategoriasAlojamento.AddRange(categoriaHotel, categoriaSuite, categoriaApartamento);
+        context.Hoteis.AddRange(hotelCoimbra, hotelPorto, hotelLisboa);
 
-        // Categorias, com imagem.
-        var fruta = new Categoria { Nome = "Fruta Fresca", Ordem = 1, UrlImagem = "fruta-fresca.png", Imagem = Le("fruta-fresca.png") };
-        var secos = new Categoria { Nome = "Frutos Secos", Ordem = 2, UrlImagem = "frutos-secos.png", Imagem = Le("frutos-secos.png") };
-        var legumes = new Categoria { Nome = "Legumes", Ordem = 3, UrlImagem = "legumes.png", Imagem = Le("legumes.png") };
-        var sumos = new Categoria { Nome = "Sumos de Fruta", Ordem = 4, UrlImagem = "sumos-de-fruta.png", Imagem = Le("sumos-de-fruta.png") };
-        context.Categorias.AddRange(fruta, secos, legumes, sumos);
-
-        // Cria um produto. Disponível só se houver stock (a regra da classe Produto).
-        // As navegações (categoria, modoentrega) chegam: o EF Core preenche as chaves estrangeiras.
-        // Ficha 8: a taxa de IVA vem da categoria, e há produtos "mais vendidos" (para a sugestão da Home).
-        // As taxas são de exemplo: foram escolhidas para as encomendas terem três taxas diferentes
-        // no resumo fiscal, não são uma referência fiscal.
-        int Taxa(Categoria c) => c == secos ? TaxasIva.Intermedia : c == sumos ? TaxasIva.Normal : TaxasIva.Reduzida;
-
-        Produto P(string nome, string detalhe, decimal preco, decimal stock, Categoria categoria,
-            ModoEntrega modo, string imagem, bool promocao = false, bool maisVendido = false) => new()
+        context.Alojamentos.AddRange(
+            new Alojamento
             {
-                Nome = nome,
-                Detalhe = detalhe,
-                Preco = preco,
-                EmStock = stock,
-                Disponivel = stock > 0,
-                Promocao = promocao,
-                MaisVendido = maisVendido,
-                TaxaIva = Taxa(categoria),
-                Origem = "Portugal",
-                categoria = categoria,
-                modoentrega = modo,
-                UrlImagem = imagem,
-                Imagem = Le(imagem)
-            };
-
-        context.Produtos.AddRange(
-            P("Laranja", "Laranja do Algarve, doce e sumarenta", 1.49m, 120, fruta, kg, "laranja.png", promocao: true),
-            P("Maçã", "Maçã de Alcobaça", 1.99m, 80, fruta, kg, "maca.png", maisVendido: true),
-            P("Banana", "Banana da Madeira", 1.79m, 60, fruta, kg, "banana.png", maisVendido: true),
-            P("Morangos", "Morangos frescos, caixa de 500 g", 2.99m, 25, fruta, uni, "morangos.png", promocao: true),
-            P("Uvas", "Uva branca sem grainha", 3.49m, 30, fruta, kg, "uvas.png"),
-            P("Kiwi", "Kiwi de Ponte de Lima", 2.49m, 40, fruta, kg, "kiwi.png"),
-            P("Pera", "Pera Rocha do Oeste", 1.89m, 70, fruta, kg, "pera.png"),
-            P("Ananás", "Ananás dos Açores", 3.99m, 15, fruta, uni, "ananas.png"),
-            P("Cerejas", "Cereja do Fundão", 6.99m, 10, fruta, kg, "cerejas.png", maisVendido: true),
-            P("Melancia", "Melancia (fora de época, sem stock)", 0.99m, 0, fruta, kg, "melancia.png"),
-            P("Limão", "Limão para sumo e tempero", 1.29m, 50, fruta, kg, "limao.png"),
-            P("Amendoim", "Amendoim torrado, saco de 250 g", 1.99m, 40, secos, uni, "amendoim.png"),
-            P("Castanhas", "Castanha de Trás-os-Montes", 4.99m, 35, secos, kg, "castanhas.png"),
-            P("Coco", "Coco inteiro", 1.69m, 20, secos, uni, "coco.png"),
-            P("Cenoura", "Cenoura biológica", 0.99m, 90, legumes, kg, "cenoura.png"),
-            P("Brócolos", "Brócolos frescos", 2.29m, 30, legumes, kg, "brocolos.png"),
-            P("Tomate", "Tomate coração-de-boi", 2.49m, 45, legumes, kg, "tomate.png"),
-            P("Sumo de Laranja", "Sumo de laranja natural, 1 litro", 2.79m, 24, sumos, lt, "sumo-de-laranja.png"),
-            P("Sumo Tropical", "Sumo de frutos tropicais, pack de 6", 4.49m, 12, sumos, pack6, "sumo-tropical.png", promocao: true)
+                Nome = "Quarto Duplo Mondego",
+                Descricao = "Quarto duplo luminoso, com casa de banho privativa e pequeno-almoço opcional.",
+                PrecoPorNoite = 89m, Capacidade = 2, QuantidadeDisponivel = 8,
+                DisponivelParaReserva = true, EmDestaque = true,
+                Hotel = hotelCoimbra, Categoria = categoriaHotel
+            },
+            new Alojamento
+            {
+                Nome = "Suite Universitária",
+                Descricao = "Suite ampla, ideal para uma escapadinha a dois.",
+                PrecoPorNoite = 124m, Capacidade = 2, QuantidadeDisponivel = 3,
+                DisponivelParaReserva = true, EmDestaque = true,
+                Hotel = hotelCoimbra, Categoria = categoriaSuite
+            },
+            new Alojamento
+            {
+                Nome = "Quarto Ribeira",
+                Descricao = "Quarto confortável com vista para a zona histórica da Ribeira.",
+                PrecoPorNoite = 109m, Capacidade = 2, QuantidadeDisponivel = 5,
+                DisponivelParaReserva = true, EmDestaque = true,
+                Hotel = hotelPorto, Categoria = categoriaHotel
+            },
+            new Alojamento
+            {
+                Nome = "Suite Douro",
+                Descricao = "Suite com área de estar e vista sobre o rio.",
+                PrecoPorNoite = 159m, Capacidade = 3, QuantidadeDisponivel = 2,
+                DisponivelParaReserva = true, EmDestaque = false,
+                Hotel = hotelPorto, Categoria = categoriaSuite
+            },
+            new Alojamento
+            {
+                Nome = "Apartamento Baixa",
+                Descricao = "Apartamento equipado, próximo dos principais pontos de interesse.",
+                PrecoPorNoite = 139m, Capacidade = 4, QuantidadeDisponivel = 4,
+                DisponivelParaReserva = true, EmDestaque = true,
+                Hotel = hotelLisboa, Categoria = categoriaApartamento
+            },
+            new Alojamento
+            {
+                Nome = "Quarto Jardim",
+                Descricao = "Quarto tranquilo com acesso a um jardim interior.",
+                PrecoPorNoite = 95m, Capacidade = 2, QuantidadeDisponivel = 6,
+                DisponivelParaReserva = true, EmDestaque = false,
+                Hotel = hotelLisboa, Categoria = categoriaHotel
+            }
         );
 
-        // Um só SaveChangesAsync: grava tudo (INSERT de modos, categorias e produtos).
         await context.SaveChangesAsync();
     }
 }
