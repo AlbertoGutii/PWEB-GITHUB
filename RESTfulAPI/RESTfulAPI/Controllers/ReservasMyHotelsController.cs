@@ -112,7 +112,7 @@ public class ReservasMyHotelsController(AppDbContext db) : ControllerBase
         await db.SaveChangesAsync(cancellationToken);
         await transacao.CommitAsync(cancellationToken);
 
-        return CreatedAtAction(nameof(ObterMinhasReservas), new { id = reserva.Id }, new
+        return Ok(new
         {
             reserva.Id, reserva.Numero, reserva.DataEntrada, reserva.DataSaida,
             reserva.Estado, reserva.Total
