@@ -1,0 +1,23 @@
+# Visual Studio
+.vs/
+**/.vs/
+
+# Compilacion .NET
+bin/
+obj/
+**/bin/
+**/obj/
+
+# Claves privadas
+**/Chaves/
+
+# Bases de datos locales
+*.mdf
+*.ldf
+*.sqlite
+*.sqlite3
+
+# Archivos temporales
+*.user
+*.suo
+*.cache
