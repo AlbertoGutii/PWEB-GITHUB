@@ -12,13 +12,13 @@ public static class AppConfig
     //   readonly = o valor é dado aqui e não pode ser alterado depois.
 
     // O nome da loja. Aparece no topo do menu (ficha 5).
-    public static readonly string tituloHomePage = "FrutiLândia";
+    public static readonly string tituloHomePage = "MyHotels | Gestão";
 
     // A morada da loja, mostrada na página Sobre (ficha 5).
-    public static readonly string enderecoHome = "Quinta de Vilar, 5370-999 Freixeda, Portugal";
+    public static readonly string enderecoHome = "Coimbra, Portugal";
 
     // O email de contacto.
-    public static readonly string mail = "geral@frutilandia.com";
+    public static readonly string mail = "contacto@myhotels.pt";
 
     // O telefone de contacto.
     public static readonly string telefone = "236950950";
