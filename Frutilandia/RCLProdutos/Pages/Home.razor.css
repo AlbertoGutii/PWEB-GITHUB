@@ -1,0 +1,154 @@
+.myhotels-home {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 1.5rem;
+    color: #233044;
+}
+
+.myhotels-hero {
+    padding: 3.5rem 3rem;
+    border-radius: 1.25rem;
+    background: linear-gradient(120deg, #123b45, #286b70);
+    color: #fff;
+    margin-bottom: 2.5rem;
+}
+
+.myhotels-hero h1 {
+    max-width: 760px;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.myhotels-hero p:last-child {
+    max-width: 720px;
+    font-size: 1.05rem;
+    opacity: .9;
+}
+
+.myhotels-eyebrow, .myhotels-etiqueta {
+    color: #b7d9d3;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+.myhotels-seccao {
+    margin: 2.5rem 0;
+}
+
+.myhotels-titulo {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.myhotels-titulo h2, .myhotels-destaque h2 {
+    margin: .25rem 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.myhotels-titulo .myhotels-etiqueta {
+    color: #397c78;
+}
+
+.myhotels-grelha {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: 1.25rem;
+}
+
+.myhotels-cartao {
+    overflow: hidden;
+    border: 1px solid #e3e9e9;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(20, 45, 50, .06);
+}
+
+.myhotels-imagem {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 190px;
+    background: linear-gradient(135deg, #dcebe6, #a9c9c1);
+    color: #315d5b;
+    font-size: .85rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+}
+
+.myhotels-imagem img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.myhotels-cartao-corpo {
+    padding: 1.15rem;
+}
+
+.myhotels-cartao-corpo h3 {
+    margin: .25rem 0 .5rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.myhotels-cartao-corpo p {
+    color: #65717e;
+}
+
+.myhotels-local {
+    margin: 0;
+    color: #397c78 !important;
+    font-size: .82rem;
+    font-weight: 600;
+}
+
+.myhotels-cartao-rodape {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-top: 1rem;
+}
+
+.myhotels-cartao-rodape strong, .myhotels-destaque strong {
+    color: #174e4b;
+    white-space: nowrap;
+    font-size: 1.15rem;
+}
+
+.myhotels-cartao-rodape small, .myhotels-destaque small {
+    color: #65717e;
+    font-size: .75rem;
+    font-weight: 400;
+}
+
+.myhotels-destaque {
+    padding: 2rem;
+    margin-bottom: 2.5rem;
+    border: 1px solid #d5e5e0;
+    border-radius: 1.25rem;
+    background: #f2f8f5;
+}
+
+.myhotels-destaque .myhotels-etiqueta {
+    color: #397c78;
+}
+
+.myhotels-loading {
+    padding: 3rem;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .myhotels-home { padding: .75rem; }
+    .myhotels-hero { padding: 2rem 1.25rem; }
+    .myhotels-titulo { align-items: start; flex-direction: column; }
+    .myhotels-cartao-rodape { align-items: start; flex-direction: column; }
+}
