@@ -8,7 +8,6 @@ using Microsoft.OpenApi.Models;
 using RESTfulAPI.Autenticacao;
 using RESTfulAPI.Data;
 using RESTfulAPI.Erros;
-using RESTfulAPI.Repositories;
 using RESTfulAPI.Services;
 
 // O ponto de partida da API. Tem duas metades:
@@ -27,13 +26,7 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(conn
 // Repositories e Services: uma interface, uma classe. AddScoped: um objeto por pedido HTTP.
 // Quando um controller pede um ICategoriaService, o ASP.NET Core cria um CategoriaService,
 // e para isso cria antes os repositories de que ele precisa, e o AppDbContext. Ninguém faz "new".
-builder.Services.AddScoped<ICategoriaRepository, CategoriaRepository>();
-builder.Services.AddScoped<IProdutoRepository, ProdutoRepository>();
-builder.Services.AddScoped<IModoEntregaRepository, ModoEntregaRepository>();
 
-builder.Services.AddScoped<ICategoriaService, CategoriaService>();
-builder.Services.AddScoped<IProdutoService, ProdutoService>();
-builder.Services.AddScoped<IModoEntregaService, ModoEntregaService>();
 
 // ---------- Ficha 8 (aula B): quem és e o que podes ----------
 
@@ -121,10 +114,7 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 // 7. Os favoritos e o carrinho na conta (B.4).
-builder.Services.AddScoped<IFavoritoService, FavoritoService>();
-builder.Services.AddScoped<ICarrinhoService, CarrinhoService>();
 // 8. As encomendas (aula C).
-builder.Services.AddScoped<IEncomendaService, EncomendaService>();
 
 // Os controllers. O fornecedor de metadados faz os erros de validação usarem
 // os nomes do JSON ("preco") em vez dos nomes do C# ("Preco").
