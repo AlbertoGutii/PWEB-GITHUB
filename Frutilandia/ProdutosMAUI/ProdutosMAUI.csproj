@@ -22,10 +22,10 @@
         <Nullable>enable</Nullable>
 
         <!-- Display name: o nome da app (título da janela no Windows, nome no telemóvel) -->
-        <ApplicationTitle>FrutiLândia</ApplicationTitle>
+        <ApplicationTitle>MyHotels</ApplicationTitle>
 
         <!-- App Identifier: o identificador único da app (domínio ao contrário) -->
-        <ApplicationId>pt.isec.frutilandia</ApplicationId>
+        <ApplicationId>pt.myhotels.app</ApplicationId>
 
         <!-- Versions -->
         <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
@@ -41,7 +41,7 @@
 
     <ItemGroup>
         <!-- App Icon: o logótipo da loja sobre o azul da barra de topo -->
-        <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#0AA3C2" />
+        <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#174E4B" />
 
         <!-- Splash Screen: o ecrã enquanto a app arranca -->
         <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0AA3C2" BaseSize="128,128" />
