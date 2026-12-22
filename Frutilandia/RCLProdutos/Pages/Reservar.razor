@@ -1,0 +1,117 @@
+@page "/reservar/{AlojamentoId:int}"
+@attribute [Authorize]
+@inject IMyHotelsApi MyHotelsApi
+@inject NavigationManager Navegacao
+
+<PageTitle>Efetuar reserva | MyHotels</PageTitle>
+
+<div class="myhotels-home">
+    <section class="myhotels-seccao">
+        <span class="myhotels-etiqueta">A sua próxima estadia</span>
+        <h1>Efetuar reserva</h1>
+
+        @if (aCarregar)
+        {
+            <p>A carregar os dados do alojamento...</p>
+        }
+        else if (alojamento is null)
+        {
+            <div class="alert alert-danger">@erro</div>
+        }
+        else
+        {
+            <div class="card my-3">
+                <div class="card-body">
+                    <h2 class="h4">@alojamento.Nome</h2>
+                    <p>@alojamento.Hotel.Nome · @alojamento.Hotel.Localidade</p>
+                    <p>@alojamento.Categoria.Nome · Capacidade máxima: @alojamento.Capacidade pessoa(s)</p>
+                    <strong>@alojamento.PrecoPorNoite.ToString("C", Cultura) / noite</strong>
+                </div>
+            </div>
+
+            <EditForm Model="pedido" OnValidSubmit="CriarAsync">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label" for="entrada">Data de entrada</label>
+                        <InputDate id="entrada" class="form-control" @bind-Value="pedido.DataEntrada" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="saida">Data de saída</label>
+                        <InputDate id="saida" class="form-control" @bind-Value="pedido.DataSaida" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="quantidade">Quantidade</label>
+                        <InputNumber id="quantidade" class="form-control" @bind-Value="pedido.Quantidade" min="1" max="@alojamento.QuantidadeDisponivel" />
+                    </div>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(erro))
+                {
+                    <div class="alert alert-danger mt-3">@erro</div>
+                }
+                <button class="btn btn-primary mt-3" type="submit" disabled="@aEnviar">
+                    @(aEnviar ? "A criar reserva..." : "Confirmar reserva")
+                </button>
+            </EditForm>
+        }
+    </section>
+</div>
+
+@code {
+    [Parameter] public int AlojamentoId { get; set; }
+    private static readonly System.Globalization.CultureInfo Cultura = System.Globalization.CultureInfo.GetCultureInfo("pt-PT");
+    private AlojamentoMyHotelsDto? alojamento;
+    private string? erro;
+    private bool aCarregar = true;
+    private bool aEnviar;
+    private PedidoReserva pedido = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        aCarregar = true;
+        var resultado = await MyHotelsApi.ObterAlojamentoAsync(AlojamentoId);
+        if (resultado.Sucesso)
+        {
+            alojamento = resultado.Dados;
+            pedido.DataEntrada = DateTime.Today.AddDays(1);
+            pedido.DataSaida = DateTime.Today.AddDays(2);
+            pedido.Quantidade = 1;
+            erro = null;
+        }
+        else erro = resultado.Mensagem;
+        aCarregar = false;
+    }
+
+    private async Task CriarAsync()
+    {
+        if (alojamento is null) return;
+        aEnviar = true;
+        erro = null;
+
+        var resultado = await MyHotelsApi.CriarReservaAsync(new CriarReservaMyHotelsDto
+        {
+            AlojamentoId = AlojamentoId,
+            Quantidade = pedido.Quantidade,
+            DataEntrada = DateOnly.FromDateTime(pedido.DataEntrada),
+            DataSaida = DateOnly.FromDateTime(pedido.DataSaida)
+        });
+
+        aEnviar = false;
+        if (!resultado.Sucesso)
+        {
+            erro = resultado.Mensagem;
+            return;
+        }
+
+        Navegacao.NavigateTo("/reservas");
+    }
+
+    private class PedidoReserva
+    {
+        [System.ComponentModel.DataAnnotations.Range(1, 20, ErrorMessage = "A quantidade deve ser superior a zero.")]
+        public int Quantidade { get; set; } = 1;
+        public DateTime DataEntrada { get; set; } = DateTime.Today.AddDays(1);
+        public DateTime DataSaida { get; set; } = DateTime.Today.AddDays(2);
+    }
+}
