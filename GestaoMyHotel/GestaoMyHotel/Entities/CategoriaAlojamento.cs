@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace GestaoLoja.Entities;
+namespace GestaoMyHotel.Entities;
 
 // Categoria usada para agrupar alojamentos nos filtros e carrosséis da página.
 public class CategoriaAlojamento
