@@ -1,0 +1,15 @@
+@* Mostra uma mensagem de erro da própria página, quando existe. *@
+@if (!string.IsNullOrWhiteSpace(Erro))
+{
+    <div class="alert alert-danger alert-dismissible" role="alert">
+        @Erro
+        <button type="button" class="btn-close" aria-label="Fechar" @onclick="Fecha"></button>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string? Erro { get; set; }
+
+    private void Fecha() => Erro = null;
+}
