@@ -1,8 +1,8 @@
 using System.Security.Claims;
 using System.Text.Json;
-using GestaoLoja.Components.Account.Pages;
-using GestaoLoja.Components.Account.Pages.Manage;
-using GestaoLoja.Data;
+using GestaoMyHotel.Components.Account.Pages;
+using GestaoMyHotel.Components.Account.Pages.Manage;
+using GestaoMyHotel.Data;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Http.Extensions;
