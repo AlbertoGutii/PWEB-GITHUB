@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using GestaoMyHotel.Components;
 using GestaoMyHotel.Components.Account;
 using GestaoMyHotel.Data;
-using GestaoMyHotel.Interfaces;
 using GestaoMyHotel.Services;
 
 // =====================================================================
@@ -70,10 +69,6 @@ builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSe
 builder.Services.AddHttpContextAccessor();
 
 
-// Serviços ainda utilizados por páginas antigas que serão substituídas na limpeza da interface.
-builder.Services.AddSingleton<IImagensService, ImagensService>();
-builder.Services.AddScoped<IMensagensService, MensagensService>();
-builder.Services.AddScoped<IEncomendasService, EncomendasService>();
 
 // =====================================================================
 // 2.ª PARTE: CONSTRUIR A APLICAÇÃO
