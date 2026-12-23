@@ -110,7 +110,7 @@ else
     private async Task CarregarAsync()
     {
         // Os funcionários são os utilizadores com o role Funcionario (o Admin não aparece: não se suspende a si próprio).
-        var gestores = await UserManager.GetUsersInRoleAsync("Funcionario");
+        var gestores = await UserManager.GetUsersInRoleAsync("Gestor");
 
         funcionarios = gestores
             .Where(u => filtro == "" || u.Estado == filtro)

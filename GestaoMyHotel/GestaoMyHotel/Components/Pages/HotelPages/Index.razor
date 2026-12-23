@@ -1,5 +1,5 @@
 @page "/hoteis"
-@attribute [Authorize(Roles = "Admin,Funcionario")]
+@attribute [Authorize(Roles = "Admin,Gestor")]
 @using Microsoft.EntityFrameworkCore
 @inject IDbContextFactory<ApplicationDbContext> DbFactory
 

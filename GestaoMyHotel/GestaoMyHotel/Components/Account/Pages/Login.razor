@@ -83,7 +83,7 @@
         if (utilizador is not null && await UserManager.CheckPasswordAsync(utilizador, Input.Password))
         {
             var eFuncionario = await UserManager.IsInRoleAsync(utilizador, "Admin")
-                            || await UserManager.IsInRoleAsync(utilizador, "Funcionario");
+                            || await UserManager.IsInRoleAsync(utilizador, "Gestor");
             if (!eFuncionario)
             {
                 // "Erro" no início: o StatusMessage mostra a mensagem a vermelho.
