@@ -1,4 +1,4 @@
-﻿namespace GestaoLoja.Interfaces;
+﻿namespace GestaoMyHotel.Interfaces;
 
 // Uma mensagem para mostrar ao utilizador: o texto, e se é de sucesso ou de erro.
 public record Mensagem(string Texto, bool Sucesso);
