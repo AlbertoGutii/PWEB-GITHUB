@@ -100,6 +100,7 @@ using (var scope = app.Services.CreateScope())
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
 
         // Criar os roles e o administrador, se ainda não existirem.
+        // A palavra-passe é lida dos User Secrets para não ficar guardada no repositório.
         await Inicializacao.CriaDadosIniciais(userManager, roleManager, builder.Configuration["Admin:Password"]);
 
         // Cria hotéis, categorias e alojamentos de demonstração quando a base de dados está vazia.
