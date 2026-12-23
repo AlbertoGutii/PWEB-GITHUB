@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace GestaoLoja.Entities;
+namespace GestaoMyHotel.Entities;
 
 // Uma linha representa a quantidade reservada de um alojamento.
 // Guarda também nomes e preço da altura da reserva, mesmo que o catálogo mude.
