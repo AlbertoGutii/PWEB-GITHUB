@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
-namespace GestaoLoja.Entities;
+namespace GestaoMyHotel.Entities;
 
 // A forma como um produto é vendido: ao quilo, ao litro, à unidade, em pack.
 // Cada objeto desta classe corresponde a uma linha da tabela ModosEntrega.
