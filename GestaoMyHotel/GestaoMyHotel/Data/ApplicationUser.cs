@@ -1,8 +1,8 @@
-﻿using GestaoLoja.Entities;
+﻿using GestaoMyHotel.Entities;
 using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
 
-namespace GestaoLoja.Data;
+namespace GestaoMyHotel.Data;
 
 // Os valores possíveis do estado de um utilizador, com nome.
 // A classe é static: não se criam objetos dela, usa-se diretamente, como em
