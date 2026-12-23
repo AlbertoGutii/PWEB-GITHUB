@@ -15,7 +15,7 @@ public static class Inicializacao
     // É async porque cada operação vai à base de dados; o await liberta a thread
     // enquanto se espera pela resposta.
     public static async Task CriaDadosIniciais(UserManager<ApplicationUser> userManager,
-        RoleManager<IdentityRole> roleManager)
+        RoleManager<IdentityRole> roleManager, string? passwordAdmin)
     {
         // Os roles por omissão: os três perfis de utilizador da aplicação.
         // Perfis definidos para a plataforma: administração, funcionários e clientes.\n        string[] roles = ["Admin", "Funcionario", "Cliente"];
@@ -65,10 +65,9 @@ public static class Inicializacao
             if (user == null)
             {
                 // Grava o utilizador. A palavra-passe não é guardada: guarda-se o seu hash.
-                // A palavra-passe inicial é lida de uma variável de ambiente para não ficar exposta no repositório.
-                var passwordAdmin = Environment.GetEnvironmentVariable("MYHOTELS_ADMIN_PASSWORD");
+                // A palavra-passe vem dos User Secrets ou da configuração local, nunca do código-fonte.
                 if (string.IsNullOrWhiteSpace(passwordAdmin))
-                    throw new InvalidOperationException("Defina MYHOTELS_ADMIN_PASSWORD antes de criar o administrador inicial.");
+                    throw new InvalidOperationException("Defina Admin:Password nos User Secrets antes de criar o administrador inicial.");
                 await userManager.CreateAsync(defaultUser, passwordAdmin);
                 // Dá-lhe o role Admin: uma linha na tabela AspNetUserRoles.
                 await userManager.AddToRoleAsync(defaultUser, "Admin");
