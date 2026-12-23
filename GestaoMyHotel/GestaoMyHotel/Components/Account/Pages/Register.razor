@@ -15,7 +15,7 @@
 @inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
 
-<PageTitle>Criar conta · Gestão de Loja</PageTitle>
+<PageTitle>Criar conta · Gestão MyHotels</PageTitle>
 
 @* Ficha 8: em português, num cartão centrado, sem a coluna "Use another service". *@
 <div class="row justify-content-center mt-4">
@@ -109,7 +109,7 @@
         Logger.LogInformation("User created a new account with password.");
 
         // Ficha 8: o role dos funcionários. (Os clientes registam-se na FrutiLândia, pela API.)
-        await UserManager.AddToRoleAsync(user, "Gestor");
+        await UserManager.AddToRoleAsync(user, "Funcionario");
 
         // Ficha 8: NÃO entra logo (o template fazia SignInAsync aqui). A conta está Pendente:
         // volta à página de login, com a mensagem a explicar o que falta.
