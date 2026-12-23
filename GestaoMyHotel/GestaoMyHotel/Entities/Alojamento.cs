@@ -3,6 +3,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace GestaoLoja.Entities;
 
+// Unidade que o cliente pode reservar: quarto, suite, apartamento, entre outros.
+// Cada alojamento pertence obrigatoriamente a um hotel e a uma categoria.
 public class Alojamento
 {
     public int Id { get; set; }
