@@ -76,7 +76,7 @@
 
     public async Task LoginUser()
     {
-        // Ficha 8: só entram funcionários (Admin ou Gestor) com a conta aprovada (Activo).
+        // Ficha 8: só entram funcionários (Admin ou Funcionario) com a conta aprovada (Activo).
         // As duas verificações só se fazem com a palavra-passe CERTA: assim, quem não a sabe
         // não fica a saber se o email existe, nem em que estado está a conta.
         var utilizador = await UserManager.FindByEmailAsync(Input.Email);
@@ -87,7 +87,7 @@
             if (!eFuncionario)
             {
                 // "Erro" no início: o StatusMessage mostra a mensagem a vermelho.
-                errorMessage = "Erro: a Gestão MyHotels é só para os funcionários. Os clientes compram na FrutiLândia.";
+                errorMessage = "Erro: esta área da Gestão MyHotels é reservada aos funcionários.";
                 return;
             }
 
