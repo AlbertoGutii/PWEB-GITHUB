@@ -1,0 +1,52 @@
+@page "/categoriaalojamentos/details"
+@using Microsoft.EntityFrameworkCore
+@using GestaoMyHotel.Entities
+@inject IDbContextFactory<GestaoMyHotel.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>CategoriaAlojamento</h2>
+    <hr />
+    @if (categoriaalojamento is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Nome</dt>
+            <dd class="col-sm-10">@categoriaalojamento.Nome</dd>
+            <dt class="col-sm-2">Descricao</dt>
+            <dd class="col-sm-10">@categoriaalojamento.Descricao</dd>
+            <dt class="col-sm-2">Ordem</dt>
+            <dd class="col-sm-10">@categoriaalojamento.Ordem</dd>
+            <dt class="col-sm-2">Ativa</dt>
+            <dd class="col-sm-10">@categoriaalojamento.Ativa</dd>
+        </dl>
+        <div>
+            <a href="@($"/categoriaalojamentos/edit?id={categoriaalojamento.Id}")">Edit</a> |
+            <a href="@($"/categoriaalojamentos")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private CategoriaAlojamento? categoriaalojamento;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        categoriaalojamento = await context.CategoriasAlojamento.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (categoriaalojamento is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

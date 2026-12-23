@@ -1,0 +1,59 @@
+@page "/categoriaalojamentos/create"
+@using Microsoft.EntityFrameworkCore
+@using GestaoMyHotel.Entities
+@inject IDbContextFactory<GestaoMyHotel.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>CategoriaAlojamento</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="CategoriaAlojamento" OnValidSubmit="AddCategoriaAlojamento" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="nome" class="form-label">Nome:</label> 
+                <InputText id="nome" @bind-Value="CategoriaAlojamento.Nome" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => CategoriaAlojamento.Nome" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="descricao" class="form-label">Descricao:</label> 
+                <InputText id="descricao" @bind-Value="CategoriaAlojamento.Descricao" class="form-control" /> 
+                <ValidationMessage For="() => CategoriaAlojamento.Descricao" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="ordem" class="form-label">Ordem:</label> 
+                <InputNumber id="ordem" @bind-Value="CategoriaAlojamento.Ordem" class="form-control" /> 
+                <ValidationMessage For="() => CategoriaAlojamento.Ordem" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="ativa" class="form-label">Ativa:</label> 
+                <InputCheckbox id="ativa" @bind-Value="CategoriaAlojamento.Ativa" class="form-check-input" /> 
+                <ValidationMessage For="() => CategoriaAlojamento.Ativa" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/categoriaalojamentos">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private CategoriaAlojamento CategoriaAlojamento { get; set; } = new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddCategoriaAlojamento()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.CategoriasAlojamento.Add(CategoriaAlojamento);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/categoriaalojamentos");
+    }
+}

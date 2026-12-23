@@ -1,32 +1,39 @@
-@page "/categorias-alojamento"
-@attribute [Authorize(Roles = "Admin,Gestor")]
+@page "/categoriaalojamentos"
 @using Microsoft.EntityFrameworkCore
-@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using GestaoMyHotel.Entities
+@using GestaoMyHotel.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<GestaoMyHotel.Data.ApplicationDbContext> DbFactory
 
-<PageTitle>Categorias de alojamento | MyHotels</PageTitle>
-<div class="container py-4">
-    <h1>Categorias de alojamento</h1>
-    <p class="text-muted">Organização dos tipos de alojamento disponíveis.</p>
-    @if (categorias is null) { <p>A carregar as categorias...</p> }
-    else
-    {
-        <table class="table table-striped">
-            <thead><tr><th>Nome</th><th>Descrição</th><th>Ordem</th><th>Estado</th></tr></thead>
-            <tbody>
-                @foreach (var c in categorias)
-                {
-                    <tr><td>@c.Nome</td><td>@c.Descricao</td><td>@c.Ordem</td><td>@(c.Ativa ? "Ativa" : "Inativa")</td></tr>
-                }
-            </tbody>
-        </table>
-    }
-</div>
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="categoriaalojamentos/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.CategoriasAlojamento">
+    <PropertyColumn Property="categoriaalojamento => categoriaalojamento.Nome" />
+    <PropertyColumn Property="categoriaalojamento => categoriaalojamento.Descricao" />
+    <PropertyColumn Property="categoriaalojamento => categoriaalojamento.Ordem" />
+    <PropertyColumn Property="categoriaalojamento => categoriaalojamento.Ativa" />
+
+    <TemplateColumn Context="categoriaalojamento">
+        <a href="@($"categoriaalojamentos/edit?id={categoriaalojamento.Id}")">Edit</a> |
+        <a href="@($"categoriaalojamentos/details?id={categoriaalojamento.Id}")">Details</a> |
+        <a href="@($"categoriaalojamentos/delete?id={categoriaalojamento.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
 @code {
-    // Categorias ordenadas pela posição definida para apresentação.
-    private List<CategoriaAlojamento>? categorias;
-    protected override async Task OnInitializedAsync()
+    private ApplicationDbContext context = default!;
+
+    protected override void OnInitialized()
     {
-        await using var db = await DbFactory.CreateDbContextAsync();
-        categorias = await db.CategoriasAlojamento.OrderBy(c => c.Ordem).ToListAsync();
+        context = DbFactory.CreateDbContext();
     }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
 }

@@ -1,36 +1,41 @@
-@page "/hoteis"
-@attribute [Authorize(Roles = "Admin,Gestor")]
+@page "/hotels"
 @using Microsoft.EntityFrameworkCore
-@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using GestaoMyHotel.Entities
+@using GestaoMyHotel.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<GestaoMyHotel.Data.ApplicationDbContext> DbFactory
 
-<PageTitle>Hotéis | MyHotels</PageTitle>
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div><h1>Hotéis</h1><p class="text-muted">Consulte os hotéis registados na plataforma.</p></div>
-    </div>
-    @if (hoteis is null) { <p>A carregar os hotéis...</p> }
-    else if (hoteis.Count == 0) { <div class="alert alert-info">Ainda não existem hotéis registados.</div> }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table table-striped align-middle">
-                <thead><tr><th>Nome</th><th>Localidade</th><th>Morada</th><th>Alojamentos</th><th>Estado</th></tr></thead>
-                <tbody>
-                    @foreach (var hotel in hoteis)
-                    {
-                        <tr><td>@hotel.Nome</td><td>@hotel.Localidade</td><td>@hotel.Morada</td><td>@hotel.Alojamentos.Count</td><td>@(hotel.Ativo ? "Ativo" : "Inativo")</td></tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
-</div>
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="hotels/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Hoteis">
+    <PropertyColumn Property="hotel => hotel.Nome" />
+    <PropertyColumn Property="hotel => hotel.Localidade" />
+    <PropertyColumn Property="hotel => hotel.Morada" />
+    <PropertyColumn Property="hotel => hotel.Descricao" />
+    <PropertyColumn Property="hotel => hotel.UrlImagem" />
+    <PropertyColumn Property="hotel => hotel.Ativo" />
+
+    <TemplateColumn Context="hotel">
+        <a href="@($"hotels/edit?id={hotel.Id}")">Edit</a> |
+        <a href="@($"hotels/details?id={hotel.Id}")">Details</a> |
+        <a href="@($"hotels/delete?id={hotel.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
 @code {
-    // Lista de hotéis carregada a partir da base de dados.
-    private List<Hotel>? hoteis;
-    protected override async Task OnInitializedAsync()
+    private ApplicationDbContext context = default!;
+
+    protected override void OnInitialized()
     {
-        await using var db = await DbFactory.CreateDbContextAsync();
-        hoteis = await db.Hoteis.Include(h => h.Alojamentos).OrderBy(h => h.Nome).ToListAsync();
+        context = DbFactory.CreateDbContext();
     }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
 }

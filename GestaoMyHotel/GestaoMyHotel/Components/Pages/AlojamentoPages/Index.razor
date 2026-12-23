@@ -1,36 +1,45 @@
 @page "/alojamentos"
-@attribute [Authorize(Roles = "Admin,Gestor")]
 @using Microsoft.EntityFrameworkCore
-@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using GestaoMyHotel.Entities
+@using GestaoMyHotel.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<GestaoMyHotel.Data.ApplicationDbContext> DbFactory
 
-<PageTitle>Alojamentos | MyHotels</PageTitle>
-<div class="container py-4">
-    <h1>Alojamentos</h1>
-    <p class="text-muted">Quartos, suites e apartamentos disponíveis para reserva.</p>
-    @if (alojamentos is null) { <p>A carregar os alojamentos...</p> }
-    else if (alojamentos.Count == 0) { <div class="alert alert-info">Ainda não existem alojamentos registados.</div> }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table table-striped align-middle">
-                <thead><tr><th>Alojamento</th><th>Hotel</th><th>Categoria</th><th>Preço por noite</th><th>Capacidade</th><th>Quantidade</th><th>Disponível</th></tr></thead>
-                <tbody>
-                    @foreach (var a in alojamentos)
-                    {
-                        <tr><td>@a.Nome</td><td>@a.Hotel.Nome</td><td>@a.Categoria.Nome</td><td>@a.PrecoPorNoite.ToString("C", Cultura)</td><td>@a.Capacidade</td><td>@a.QuantidadeDisponivel</td><td>@(a.DisponivelParaReserva ? "Sim" : "Não")</td></tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
-</div>
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="alojamentos/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Alojamentos">
+    <PropertyColumn Property="alojamento => alojamento.Nome" />
+    <PropertyColumn Property="alojamento => alojamento.Descricao" />
+    <PropertyColumn Property="alojamento => alojamento.PrecoPorNoite" />
+    <PropertyColumn Property="alojamento => alojamento.Capacidade" />
+    <PropertyColumn Property="alojamento => alojamento.QuantidadeDisponivel" />
+    <PropertyColumn Property="alojamento => alojamento.DisponivelParaReserva" />
+    <PropertyColumn Property="alojamento => alojamento.EmDestaque" />
+    <PropertyColumn Property="alojamento => alojamento.UrlImagem" />
+    <PropertyColumn Property="alojamento => alojamento.HotelId" />
+    <PropertyColumn Property="alojamento => alojamento.CategoriaAlojamentoId" />
+
+    <TemplateColumn Context="alojamento">
+        <a href="@($"alojamentos/edit?id={alojamento.Id}")">Edit</a> |
+        <a href="@($"alojamentos/details?id={alojamento.Id}")">Details</a> |
+        <a href="@($"alojamentos/delete?id={alojamento.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
 @code {
-    // Lista de alojamentos, incluindo os respetivos hotéis e categorias.
-    private static readonly System.Globalization.CultureInfo Cultura = System.Globalization.CultureInfo.GetCultureInfo("pt-PT");
-    private List<Alojamento>? alojamentos;
-    protected override async Task OnInitializedAsync()
+    private ApplicationDbContext context = default!;
+
+    protected override void OnInitialized()
     {
-        await using var db = await DbFactory.CreateDbContextAsync();
-        alojamentos = await db.Alojamentos.Include(a => a.Hotel).Include(a => a.Categoria).OrderBy(a => a.Hotel.Nome).ThenBy(a => a.Nome).ToListAsync();
+        context = DbFactory.CreateDbContext();
     }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
 }
