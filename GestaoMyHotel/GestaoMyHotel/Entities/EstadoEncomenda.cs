@@ -1,4 +1,4 @@
-namespace GestaoLoja.Entities;
+namespace GestaoMyHotel.Entities;
 
 // Os estados por que passa uma encomenda (ficha 8), com nome, e as regras de passagem (aula C).
 // Mesma ideia do EstadoUtilizador: o texto fica escrito num só sítio,
