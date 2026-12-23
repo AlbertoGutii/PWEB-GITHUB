@@ -1,6 +1,6 @@
-﻿using GestaoLoja.Interfaces;
+﻿using GestaoMyHotel.Interfaces;
 
-namespace GestaoLoja.Services;
+namespace GestaoMyHotel.Services;
 
 // Registada no Program.cs como Scoped. Nas páginas interativas, o âmbito (scope)
 // é a ligação SignalR: há um objeto destes por separador do browser, e cada
