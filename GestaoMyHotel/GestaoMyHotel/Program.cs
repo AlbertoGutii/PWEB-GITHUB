@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using GestaoLoja.Components;
-using GestaoLoja.Components.Account;
-using GestaoLoja.Data;
-using GestaoLoja.Interfaces;
-using GestaoLoja.Services;
+using GestaoMyHotel.Components;
+using GestaoMyHotel.Components.Account;
+using GestaoMyHotel.Data;
+using GestaoMyHotel.Interfaces;
+using GestaoMyHotel.Services;
 
 // =====================================================================
 // 1.ª PARTE: REGISTAR SERVIÇOS
