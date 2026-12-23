@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace RESTfulAPI.Entities;
 
+// Unidade que pode ser reservada, associada a um hotel e a uma categoria.
 public class Alojamento
 {
     public int Id { get; set; }
