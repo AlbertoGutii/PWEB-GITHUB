@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace GestaoLoja.Entities;
+namespace GestaoMyHotel.Entities;
 
 // Uma linha do carrinho de um cliente (ficha 8): uma linha da tabela CarrinhoItens.
 // O carrinho fica na base de dados para o cliente o encontrar em qualquer dispositivo.
