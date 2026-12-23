@@ -25,6 +25,7 @@
     }
 </div>
 @code {
+    // Reservas mais recentes apresentadas primeiro.
     private static readonly System.Globalization.CultureInfo Cultura = System.Globalization.CultureInfo.GetCultureInfo("pt-PT");
     private List<Reserva>? reservas;
     protected override async Task OnInitializedAsync()
