@@ -9,10 +9,7 @@
 
 @inject UserManager<ApplicationUser> UserManager
 @inject IUserStore<ApplicationUser> UserStore
-@inject SignInManager<ApplicationUser> SignInManager
-@inject IEmailSender<ApplicationUser> EmailSender
 @inject ILogger<Register> Logger
-@inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
 
 <PageTitle>Criar conta · Gestão MyHotels</PageTitle>
@@ -108,7 +105,7 @@
 
         Logger.LogInformation("User created a new account with password.");
 
-        // Ficha 8: o role dos funcionários. (Os clientes registam-se na FrutiLândia, pela API.)
+        // Ficha 8: o role dos funcionários. (O registo dos clientes é feito na aplicação pública.)
         await UserManager.AddToRoleAsync(user, "Funcionario");
 
         // Ficha 8: NÃO entra logo (o template fazia SignInAsync aqui). A conta está Pendente:
