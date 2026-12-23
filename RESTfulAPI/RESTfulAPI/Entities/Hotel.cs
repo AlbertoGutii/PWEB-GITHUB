@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace RESTfulAPI.Entities;
 
+// Representa um hotel ou aparthotel disponibilizado na plataforma.
 public class Hotel
 {
     public int Id { get; set; }
