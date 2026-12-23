@@ -3,11 +3,11 @@
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.EntityFrameworkCore
 @* Nosso: as entidades (já estão no _Imports.razor; o scaffolding repete-as) *@
-@using GestaoLoja.Entities
+@using GestaoMyHotel.Entities
 @* Quem pode abrir: Admin ou Gestor (editar; quadro de permissões, secção 3.0) *@
-@attribute [Authorize(Roles = "Admin,Gestor")]
+@attribute [Authorize(Roles = "Admin,Funcionario")]
 @* Serviços do framework, pedidos ao contentor de injeção de dependências *@
-@inject IDbContextFactory<GestaoLoja.Data.ApplicationDbContext> DbFactory
+@inject IDbContextFactory<GestaoMyHotel.Data.ApplicationDbContext> DbFactory
 @inject NavigationManager NavigationManager
 @* Serviços nossos, pedidos pela interface (pasta Interfaces) *@
 @inject IImagensService Imagens
