@@ -1,10 +1,10 @@
-using GestaoLoja.Data;
+using GestaoMyHotel.Data;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace GestaoLoja.Data.Migrations
+namespace GestaoMyHotel.Data.Migrations
 {
     // Migração que transforma a base de dados da antiga loja na base de dados MyHotels.
     // Mantém as tabelas do ASP.NET Identity e da tabela Moradas, mas substitui
