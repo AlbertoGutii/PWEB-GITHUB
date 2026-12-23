@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace GestaoLoja.Entities;
+namespace GestaoMyHotel.Entities;
 
 // Uma encomenda de um cliente (ficha 8): uma linha da tabela Encomendas.
 // Guarda uma "fotografia" do momento da compra: o nome, o NIF, as moradas e os totais.
