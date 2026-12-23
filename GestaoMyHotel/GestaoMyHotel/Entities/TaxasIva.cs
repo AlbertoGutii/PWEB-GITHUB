@@ -1,4 +1,4 @@
-﻿namespace GestaoLoja.Entities;
+﻿namespace GestaoMyHotel.Entities;
 
 // As taxas de IVA da loja (ficha 8), em percentagem, num só sítio.
 // Mesma ideia do EstadoUtilizador e do EstadoEncomenda: os valores ficam escritos aqui,
