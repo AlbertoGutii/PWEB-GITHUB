@@ -1,5 +1,6 @@
 namespace GestaoLoja.Entities;
 
+// Estados possíveis de uma reserva, definidos num único sítio para evitar erros de escrita.
 public static class EstadoReserva
 {
     public const string AguardaPagamento = "AguardaPagamento";
