@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace GestaoLoja.Entities;
+namespace GestaoMyHotel.Entities;
 
 // Representa um hotel ou aparthotel registado na plataforma.
 // Um hotel pode disponibilizar vários alojamentos.
