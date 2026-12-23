@@ -1,8 +1,8 @@
-using GestaoLoja.Entities;
+using GestaoMyHotel.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
-namespace GestaoLoja.Data;
+namespace GestaoMyHotel.Data;
 
 // Contexto principal da aplicação. Herda do Identity para manter utilizadores,
 // palavras-passe, roles e sessões na mesma base de dados dos hotéis e reservas.
