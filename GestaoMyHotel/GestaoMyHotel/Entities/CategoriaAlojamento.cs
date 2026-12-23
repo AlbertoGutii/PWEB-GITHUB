@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace GestaoLoja.Entities;
 
+// Categoria usada para agrupar alojamentos nos filtros e carrosséis da página.
 public class CategoriaAlojamento
 {
     public int Id { get; set; }
