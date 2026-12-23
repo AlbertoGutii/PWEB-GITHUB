@@ -1,4 +1,4 @@
-namespace GestaoLoja.Interfaces;
+namespace GestaoMyHotel.Interfaces;
 
 // O tratamento das encomendas pelos funcionários (aula C).
 // Os dois métodos devolvem null se correu bem, ou a frase do erro para mostrar.
