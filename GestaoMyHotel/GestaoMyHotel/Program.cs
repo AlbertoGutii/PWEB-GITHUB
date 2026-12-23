@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using GestaoMyHotel.Components;
 using GestaoMyHotel.Components.Account;
 using GestaoMyHotel.Data;
-using GestaoMyHotel.Services;
 
 // =====================================================================
 // 1.ª PARTE: REGISTAR SERVIÇOS
@@ -67,8 +66,6 @@ builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSe
 // Dá acesso ao pedido HTTP em curso, e ao utilizador que o fez,
 // a partir de qualquer classe (acrescentado na alínea 3.i).
 builder.Services.AddHttpContextAccessor();
-
-
 
 // =====================================================================
 // 2.ª PARTE: CONSTRUIR A APLICAÇÃO
