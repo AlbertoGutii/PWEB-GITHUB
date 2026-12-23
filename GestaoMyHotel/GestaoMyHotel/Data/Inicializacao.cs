@@ -1,8 +1,8 @@
-﻿using GestaoLoja.Entities;
+﻿using GestaoMyHotel.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
-namespace GestaoLoja.Data;
+namespace GestaoMyHotel.Data;
 
 // Cria os dados sem os quais a aplicação não se consegue usar:
 // os três roles e um utilizador administrador.
@@ -65,7 +65,11 @@ public static class Inicializacao
             if (user == null)
             {
                 // Grava o utilizador. A palavra-passe não é guardada: guarda-se o seu hash.
-                await userManager.CreateAsync(defaultUser, "Is3C..00");
+                // A palavra-passe inicial é lida de uma variável de ambiente para não ficar exposta no repositório.
+                var passwordAdmin = Environment.GetEnvironmentVariable("MYHOTELS_ADMIN_PASSWORD");
+                if (string.IsNullOrWhiteSpace(passwordAdmin))
+                    throw new InvalidOperationException("Defina MYHOTELS_ADMIN_PASSWORD antes de criar o administrador inicial.");
+                await userManager.CreateAsync(defaultUser, passwordAdmin);
                 // Dá-lhe o role Admin: uma linha na tabela AspNetUserRoles.
                 await userManager.AddToRoleAsync(defaultUser, "Admin");
             }
