@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace RESTfulAPI.Entities;
 
+// Categoria usada para organizar os alojamentos no catálogo.
 public class CategoriaAlojamento
 {
     public int Id { get; set; }
