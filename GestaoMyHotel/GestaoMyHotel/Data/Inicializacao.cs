@@ -74,7 +74,7 @@ public static class Inicializacao
 
     // Dados iniciais de demonstração para a plataforma MyHotels.
     // Só são inseridos quando ainda não existem hotéis.
-    public static async Task CriaDadosExemplo(ApplicationDbContext context, string pastaImagens)
+    public static async Task CriaDadosExemplo(ApplicationDbContext context)
     {
         if (await context.Hoteis.AnyAsync())
             return;
