@@ -19,12 +19,36 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     // Mantém-se a morada associada ao perfil do utilizador.
     public DbSet<Morada> Moradas { get; set; }
 
+    // DbSets antigos mantidos temporariamente para que os componentes CRUD herdados
+    // continuem a compilar enquanto são substituídos pelas páginas de hotéis.
+    // As entidades são ignoradas no modelo EF e não criam tabelas na base de dados MyHotels.
+    public DbSet<AcaoEncomenda> AcoesEncomenda { get; set; }
+    public DbSet<CarrinhoItem> CarrinhoItens { get; set; }
+    public DbSet<Categoria> Categorias { get; set; }
+    public DbSet<Encomenda> Encomendas { get; set; }
+    public DbSet<Favorito> Favoritos { get; set; }
+    public DbSet<LinhaEncomenda> LinhasEncomenda { get; set; }
+    public DbSet<ModoEntrega> ModosEntrega { get; set; }
+    public DbSet<Produto> Produtos { get; set; }
+
     // Regras e relações da base de dados.
     // Ficam aqui para serem aplicadas independentemente da página ou API que grava os dados.
     protected override void OnModelCreating(ModelBuilder builder)
     {
         // Configura primeiro as tabelas do ASP.NET Identity.
         base.OnModelCreating(builder);
+
+        // Estes modelos pertenciam à antiga loja e já não fazem parte da base de dados.
+        // São ignorados pelo EF Core; os DbSets acima existem apenas para manter
+        // compatibilidade temporária com os componentes antigos ainda presentes no projeto.
+        builder.Ignore<AcaoEncomenda>();
+        builder.Ignore<CarrinhoItem>();
+        builder.Ignore<Categoria>();
+        builder.Ignore<Encomenda>();
+        builder.Ignore<Favorito>();
+        builder.Ignore<LinhaEncomenda>();
+        builder.Ignore<ModoEntrega>();
+        builder.Ignore<Produto>();
 
         // Não podem existir dois hotéis nem duas categorias com o mesmo nome.
         builder.Entity<Hotel>().HasIndex(h => h.Nome).IsUnique();
