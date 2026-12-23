@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Components.QuickGrid.EntityFrameworkAdapter;
 using Microsoft.EntityFrameworkCore;
 using GestaoMyHotel.Components;
 using GestaoMyHotel.Components.Account;
