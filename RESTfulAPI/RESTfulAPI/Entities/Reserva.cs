@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace RESTfulAPI.Entities;
 
+// Reserva efetuada por um cliente para um intervalo de datas.
 public class Reserva
 {
     public int Id { get; set; }
