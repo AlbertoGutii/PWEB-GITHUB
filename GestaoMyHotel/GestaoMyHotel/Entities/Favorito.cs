@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace GestaoLoja.Entities;
+namespace GestaoMyHotel.Entities;
 
 // Um produto marcado como favorito por um cliente (ficha 8): uma linha da tabela Favoritos.
 // Não tem Id próprio: a chave é o par (UtilizadorId, ProdutoId), definido no ApplicationDbContext.
