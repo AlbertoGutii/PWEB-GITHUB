@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using GestaoMyHotel.Components;
-using GestaoMyHotel.Components.Account;
+using GestaoLoja.Components;
+using GestaoLoja.Components.Account;
 using GestaoLoja.Data;
 using GestaoLoja.Interfaces;
 using GestaoLoja.Services;
