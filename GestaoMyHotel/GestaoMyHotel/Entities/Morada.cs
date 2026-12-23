@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace GestaoLoja.Entities;
+namespace GestaoMyHotel.Entities;
 
 // Uma morada (extra da ficha 5). Estes campos estavam no ApplicationUser.
 // Numa tabela própria, a mesma estrutura serve o utilizador e, mais tarde,
