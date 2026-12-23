@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace GestaoLoja.Entities;
+namespace GestaoMyHotel.Entities;
 
 // Uma linha de uma encomenda (ficha 8): um produto, a quantidade e o preço NAQUELE MOMENTO.
 // É um "snapshot": copia o nome, o detalhe, o modo de entrega, o preço e a taxa de IVA.
