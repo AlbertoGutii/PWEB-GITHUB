@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace GestaoLoja.Entities;
+namespace GestaoMyHotel.Entities;
 
 // Reserva efetuada por um cliente para um intervalo de datas.
 // O preço e os dados do cliente ficam guardados para manter o histórico.
