@@ -2,7 +2,7 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json.Serialization;
 
-namespace GestaoLoja.Entities;
+namespace GestaoMyHotel.Entities;
 
 // Um produto da loja.
 // Cada objeto desta classe corresponde a uma linha da tabela Produtos.
