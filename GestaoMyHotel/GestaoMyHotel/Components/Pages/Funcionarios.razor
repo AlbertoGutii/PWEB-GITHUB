@@ -1,5 +1,5 @@
 ﻿@page "/funcionarios"
-@* Ficha 8: os funcionários (role Gestor) e o seu estado. O Admin aprova quem se registou
+@* Ficha 8: os funcionários (role Funcionario) e o seu estado. O Admin aprova quem se registou
    e pode suspender quem já não deve entrar. Página interativa: por isso NÃO pode ficar
    em /Account/... (essas páginas não têm interatividade, e os botões não funcionavam). *@
 @using Microsoft.AspNetCore.Authorization
@@ -88,7 +88,7 @@ else
 @* O mesmo componente de confirmação das páginas Apagar (ficha 5). *@
 <Confirmacao Visivel="aSuspender is not null"
              Titulo="Suspender funcionário"
-             Texto="@($"{aSuspender?.Nome} {aSuspender?.Apelido} deixa de poder entrar na Gestão de Loja. Pode voltar a aprová-lo mais tarde.")"
+             Texto="@($"{aSuspender?.Nome} {aSuspender?.Apelido} deixa de poder entrar na Gestão MyHotels. Pode voltar a aprová-lo mais tarde.")"
              TextoConfirmar="Suspender"
              OnConfirmar="SuspenderAsync"
              OnCancelar="() => aSuspender = null" />
@@ -109,8 +109,8 @@ else
 
     private async Task CarregarAsync()
     {
-        // Os funcionários são os utilizadores com o role Gestor (o Admin não aparece: não se suspende a si próprio).
-        var gestores = await UserManager.GetUsersInRoleAsync("Gestor");
+        // Os funcionários são os utilizadores com o role Funcionario (o Admin não aparece: não se suspende a si próprio).
+        var gestores = await UserManager.GetUsersInRoleAsync("Funcionario");
 
         funcionarios = gestores
             .Where(u => filtro == "" || u.Estado == filtro)
