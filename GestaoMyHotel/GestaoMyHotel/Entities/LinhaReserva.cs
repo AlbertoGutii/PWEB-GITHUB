@@ -3,6 +3,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace GestaoLoja.Entities;
 
+// Uma linha representa a quantidade reservada de um alojamento.
+// Guarda também nomes e preço da altura da reserva, mesmo que o catálogo mude.
 public class LinhaReserva
 {
     public int Id { get; set; }
