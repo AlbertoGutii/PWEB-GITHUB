@@ -1,0 +1,34 @@
+name: Build GestaoMyHotel
+
+on:
+  push:
+    branches:
+      - feature/myhotels-domain
+    paths:
+      - "GestaoMyHotel/**"
+      - ".github/workflows/build-gestaomyhotel.yml"
+  pull_request:
+    branches:
+      - feature/myhotels-domain
+    paths:
+      - "GestaoMyHotel/**"
+      - ".github/workflows/build-gestaomyhotel.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Obtener el repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restaurar dependencias
+        run: dotnet restore GestaoMyHotel/GestaoMyHotel.sln
+
+      - name: Compilar GestaoMyHotel
+        run: dotnet build GestaoMyHotel/GestaoMyHotel.sln --configuration Release --no-restore
