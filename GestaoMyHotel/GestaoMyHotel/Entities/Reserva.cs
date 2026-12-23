@@ -3,6 +3,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace GestaoLoja.Entities;
 
+// Reserva efetuada por um cliente para um intervalo de datas.
+// O preço e os dados do cliente ficam guardados para manter o histórico.
 public class Reserva
 {
     public int Id { get; set; }
