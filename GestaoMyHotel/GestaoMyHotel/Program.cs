@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using GestaoMyHotel.Components;
 using GestaoMyHotel.Components.Account;
-using GestaoMyHotel.Data;
+using GestaoLoja.Data;
+using GestaoLoja.Interfaces;
+using GestaoLoja.Services;
 
 // =====================================================================
 // 1.ª PARTE: REGISTAR SERVIÇOS
@@ -67,6 +69,11 @@ builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSe
 // a partir de qualquer classe (acrescentado na alínea 3.i).
 builder.Services.AddHttpContextAccessor();
 
+
+// Serviços ainda utilizados por páginas antigas que serão substituídas na limpeza da interface.
+builder.Services.AddSingleton<IImagensService, ImagensService>();
+builder.Services.AddScoped<IMensagensService, MensagensService>();
+builder.Services.AddScoped<IEncomendasService, EncomendasService>();
 
 // =====================================================================
 // 2.ª PARTE: CONSTRUIR A APLICAÇÃO
