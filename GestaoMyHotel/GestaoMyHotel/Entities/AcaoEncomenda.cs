@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace GestaoLoja.Entities;
+namespace GestaoMyHotel.Entities;
 
 // Uma ação sobre uma encomenda (aula C): uma linha da tabela AcoesEncomenda.
 // Todas juntas são o histórico da encomenda: quem a criou, pagou, confirmou, preparou, expediu,
