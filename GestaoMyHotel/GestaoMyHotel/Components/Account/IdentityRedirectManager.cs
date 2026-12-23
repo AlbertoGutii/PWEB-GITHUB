@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Components;
 
-namespace GestaoLoja.Components.Account
+namespace GestaoMyHotel.Components.Account
 {
     internal sealed class IdentityRedirectManager(NavigationManager navigationManager)
     {
