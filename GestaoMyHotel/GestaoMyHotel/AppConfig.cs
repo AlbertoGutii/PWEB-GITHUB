@@ -1,9 +1,9 @@
-﻿namespace GestaoLoja;
+﻿namespace GestaoMyHotel;
 
 // Os textos fixos da aplicação, num só sítio: nome da loja, morada e contactos.
 // A classe é static: não se criam objetos dela, usa-se diretamente, como em
 // AppConfig.tituloHomePage (numa página Razor: @AppConfig.tituloHomePage).
-// Está no namespace GestaoLoja, a raiz do projeto, que o _Imports.razor já inclui:
+// Está no namespace GestaoMyHotel, a raiz do projeto, que o _Imports.razor já inclui:
 // por isso fica disponível em todos os componentes sem nenhum @using a mais.
 public static class AppConfig
 {
