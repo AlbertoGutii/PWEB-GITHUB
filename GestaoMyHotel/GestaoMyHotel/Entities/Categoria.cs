@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace GestaoLoja.Entities;
+namespace GestaoMyHotel.Entities;
 
 // Uma categoria de produtos (por exemplo, "Fruta Fresca").
 // Cada objeto desta classe corresponde a uma linha da tabela Categorias.
