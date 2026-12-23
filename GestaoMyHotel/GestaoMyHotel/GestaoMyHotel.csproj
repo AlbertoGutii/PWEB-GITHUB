@@ -4,7 +4,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <UserSecretsId>aspnet-GestaoLoja-f703f7b3-4ddb-46d2-b1aa-6e8b74cc5039</UserSecretsId>
+    <UserSecretsId>aspnet-GestaoMyHotel-f703f7b3-4ddb-46d2-b1aa-6e8b74cc5039</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
