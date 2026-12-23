@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace GestaoLoja.Data.Migrations
+namespace GestaoMyHotel.Data.Migrations
 {
     /// <inheritdoc />
     public partial class MoradaEValicacoes : Migration
