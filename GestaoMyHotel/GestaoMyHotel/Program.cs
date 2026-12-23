@@ -1,12 +1,9 @@
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using GestaoLoja.Components;
-using GestaoLoja.Components.Account;
-using GestaoLoja.Data;
-// Os nossos serviços (ficha 5): as interfaces e as classes que as cumprem.
-using GestaoLoja.Interfaces;
-using GestaoLoja.Services;
+using GestaoMyHotel.Components;
+using GestaoMyHotel.Components.Account;
+using GestaoMyHotel.Data;
 
 // =====================================================================
 // 1.ª PARTE: REGISTAR SERVIÇOS
@@ -70,14 +67,6 @@ builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSe
 // a partir de qualquer classe (acrescentado na alínea 3.i).
 builder.Services.AddHttpContextAccessor();
 
-// Os nossos serviços (ficha 5). Cada linha diz ao contentor: "quando uma página pedir
-// a interface (à esquerda, pasta Interfaces), entrega um objeto da classe (à direita, pasta Services)".
-// Singleton: um só objeto para toda a aplicação (não guarda dados de ninguém).
-builder.Services.AddSingleton<IImagensService, ImagensService>();
-// Scoped: um objeto por âmbito; nas páginas interativas, um por separador do browser.
-builder.Services.AddScoped<IMensagensService, MensagensService>();
-// Ficha 8 (aula C): o tratamento das encomendas.
-builder.Services.AddScoped<IEncomendasService, EncomendasService>();
 
 // =====================================================================
 // 2.ª PARTE: CONSTRUIR A APLICAÇÃO
@@ -106,10 +95,8 @@ using (var scope = app.Services.CreateScope())
         // Criar os roles e o administrador, se ainda não existirem.
         await Inicializacao.CriaDadosIniciais(userManager, roleManager);
 
-        // Extra da ficha 5: modos, categorias e produtos de exemplo, se a loja estiver vazia.
-        // As imagens vêm de wwwroot/img/seed; WebRootPath é o caminho da pasta wwwroot.
-        await Inicializacao.CriaDadosExemplo(context,
-            Path.Combine(app.Environment.WebRootPath, "img", "seed"));
+        // Cria hotéis, categorias e alojamentos de demonstração quando a base de dados está vazia.
+        await Inicializacao.CriaDadosExemplo(context);
     }
     catch (Exception)
     {
