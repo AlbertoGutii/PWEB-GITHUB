@@ -1,6 +1,6 @@
-﻿using GestaoLoja.Interfaces;
+﻿using GestaoMyHotel.Interfaces;
 
-namespace GestaoLoja.Services;
+namespace GestaoMyHotel.Services;
 
 // A implementação do serviço de imagens: guarda as imagens na base de dados (byte[]).
 // Registada no Program.cs como Singleton: não guarda dados de nenhum utilizador,
