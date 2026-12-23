@@ -18,7 +18,7 @@ public static class Inicializacao
         RoleManager<IdentityRole> roleManager)
     {
         // Os roles por omissão: os três perfis de utilizador da aplicação.
-        string[] roles = ["Admin", "Gestor", "Cliente"];
+        // Perfis definidos para a plataforma: administração, funcionários e clientes.\n        string[] roles = ["Admin", "Funcionario", "Cliente"];
 
         foreach (var role in roles)
         {
