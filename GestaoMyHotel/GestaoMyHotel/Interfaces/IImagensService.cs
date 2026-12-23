@@ -1,4 +1,4 @@
-﻿namespace GestaoLoja.Interfaces;
+﻿namespace GestaoMyHotel.Interfaces;
 
 // O contrato do serviço de imagens: o que as páginas lhe podem pedir.
 // As páginas só conhecem esta interface (@inject IImagensService Imagens).
