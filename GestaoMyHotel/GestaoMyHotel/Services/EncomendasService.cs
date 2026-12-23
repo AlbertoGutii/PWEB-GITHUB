@@ -2,11 +2,11 @@ using System.Security.Cryptography;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using GestaoLoja.Data;
-using GestaoLoja.Entities;
-using GestaoLoja.Interfaces;
+using GestaoMyHotel.Data;
+using GestaoMyHotel.Entities;
+using GestaoMyHotel.Interfaces;
 
-namespace GestaoLoja.Services;
+namespace GestaoMyHotel.Services;
 
 // O tratamento das encomendas pelos funcionários (aula C). A Gestão de Loja fala diretamente com
 // a base de dados (não passa pela API), por isso as regras da API têm de estar também aqui:
