@@ -4,117 +4,79 @@ using RESTfulAPI.Entities;
 
 namespace RESTfulAPI.Data;
 
-// O contexto da API: a ponte entre o C# e a base de dados FrutariaPWeb (a mesma da Gestão de Loja).
-// Herda de IdentityDbContext<ApplicationUser> para conhecer as tabelas AspNetUsers, AspNetRoles, ...
-// que já existem na base de dados (criadas pela Gestão de Loja).
-// IMPORTANTE: a API não cria migrations. O esquema da base de dados pertence à Gestão de Loja;
-// este contexto só tem de o descrever corretamente.
-// (options): construtor primário. As opções (que base de dados, que servidor) chegam do
-// AddDbContext no Program.cs, e passam para a classe base.
-public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<ApplicationUser>(options)
+// Contexto da API. Utiliza a mesma base de dados que a aplicação de gestão.
+// As migrations são mantidas apenas no projeto GestaoMyHotel.
+public class AppDbContext(DbContextOptions<AppDbContext> options)
+    : IdentityDbContext<ApplicationUser>(options)
 {
-    // Cada DbSet é uma tabela. Os nomes dos DbSet são os nomes das tabelas:
-    // têm de ser iguais aos da Gestão de Loja.
-    public DbSet<Categoria> Categorias { get; set; }
-    public DbSet<Produto> Produtos { get; set; }
-    public DbSet<ModoEntrega> ModosEntrega { get; set; }
+    // Tabelas do domínio MyHotels.
     public DbSet<Morada> Moradas { get; set; }
-
-    // Ficha 8: as tabelas novas da Gestão de Loja (migration FavoritosCarrinhoEncomendas).
-    public DbSet<Favorito> Favoritos { get; set; }
-    public DbSet<CarrinhoItem> CarrinhoItens { get; set; }
-    public DbSet<Encomenda> Encomendas { get; set; }
-    public DbSet<LinhaEncomenda> LinhasEncomenda { get; set; }
-    // Aula C: o histórico das encomendas.
-    public DbSet<AcaoEncomenda> AcoesEncomenda { get; set; }
     public DbSet<Hotel> Hoteis { get; set; }
     public DbSet<CategoriaAlojamento> CategoriasAlojamento { get; set; }
     public DbSet<Alojamento> Alojamentos { get; set; }
     public DbSet<Reserva> Reservas { get; set; }
     public DbSet<LinhaReserva> LinhasReserva { get; set; }
 
-    // Chamado uma vez, quando o EF Core monta o modelo: aqui descrevem-se as regras
-    // que os atributos das classes não conseguem dizer (índices, restrições).
+    // Configura as relações da mesma forma que o contexto da aplicação de gestão.
     protected override void OnModelCreating(ModelBuilder builder)
     {
-        // Primeiro, as tabelas do Identity (AspNetUsers, ...). Sem esta linha, o EF Core não as conhece.
+        // Mantém as tabelas e relações do ASP.NET Identity.
         base.OnModelCreating(builder);
 
-        // As mesmas regras da Gestão de Loja (extra da ficha 5): nomes únicos.
-        // Um índice único faz a base de dados recusar dois produtos com o mesmo nome.
-        builder.Entity<Categoria>().HasIndex(c => c.Nome).IsUnique();
-        builder.Entity<Produto>().HasIndex(p => p.Nome).IsUnique();
-        builder.Entity<ModoEntrega>().HasIndex(m => m.Nome).IsUnique();
-
-        // Restrições CHECK do produto: a base de dados recusa linhas que não as cumpram,
-        // mesmo que alguém se esqueça de validar no C#.
-        builder.Entity<Produto>().ToTable(t =>
-        {
-            t.HasCheckConstraint("CK_Produtos_Preco", "[Preco] > 0");
-            t.HasCheckConstraint("CK_Produtos_EmStock", "[EmStock] >= 0");
-            t.HasCheckConstraint("CK_Produtos_DisponivelComStock", "[Disponivel] = 0 OR [EmStock] > 0");
-            t.HasCheckConstraint("CK_Produtos_TaxaIva", $"[TaxaIva] IN ({string.Join(", ", TaxasIva.Todas)})");
-        });
-
-        // ---------- Ficha 8: as mesmas regras do ApplicationDbContext da Gestão de Loja ----------
-        // A API não cria migrations, mas o EF Core tem de saber as chaves, os índices e as ligações
-        // para gerar o SQL certo (por exemplo, o Include das linhas de uma encomenda).
-        builder.Entity<Produto>().Property(p => p.TaxaIva).HasDefaultValue(TaxasIva.Reduzida);
-
-        builder.Entity<Favorito>().HasKey(f => new { f.UtilizadorId, f.ProdutoId });
-        builder.Entity<Favorito>().HasOne<ApplicationUser>().WithMany()
-            .HasForeignKey(f => f.UtilizadorId).OnDelete(DeleteBehavior.Cascade);
-        builder.Entity<Favorito>().HasOne(f => f.produto).WithMany()
-            .HasForeignKey(f => f.ProdutoId).OnDelete(DeleteBehavior.Cascade);
-
-        builder.Entity<CarrinhoItem>().HasIndex(c => new { c.UtilizadorId, c.ProdutoId }).IsUnique();
-        builder.Entity<CarrinhoItem>().HasOne<ApplicationUser>().WithMany()
-            .HasForeignKey(c => c.UtilizadorId).OnDelete(DeleteBehavior.Cascade);
-        builder.Entity<CarrinhoItem>().HasOne(c => c.produto).WithMany()
-            .HasForeignKey(c => c.ProdutoId).OnDelete(DeleteBehavior.Cascade);
-        builder.Entity<CarrinhoItem>().ToTable(t => t.HasCheckConstraint("CK_CarrinhoItens_Quantidade", "[Quantidade] > 0"));
-
-        builder.Entity<Encomenda>().HasIndex(e => e.Numero).IsUnique();
-        builder.Entity<Encomenda>().HasOne<ApplicationUser>().WithMany()
-            .HasForeignKey(e => e.UtilizadorId).OnDelete(DeleteBehavior.Restrict);
-        builder.Entity<Encomenda>().HasOne(e => e.moradaentrega).WithMany()
-            .HasForeignKey(e => e.MoradaEntregaId).OnDelete(DeleteBehavior.Restrict);
-        builder.Entity<Encomenda>().HasOne(e => e.moradafaturacao).WithMany()
-            .HasForeignKey(e => e.MoradaFaturacaoId).OnDelete(DeleteBehavior.Restrict);
-        builder.Entity<Encomenda>().ToTable(t => t.HasCheckConstraint("CK_Encomendas_Total", "[Total] >= 0"));
-
-        builder.Entity<LinhaEncomenda>().HasOne(l => l.encomenda).WithMany(e => e.linhas)
-            .HasForeignKey(l => l.EncomendaId).OnDelete(DeleteBehavior.Cascade);
-        builder.Entity<LinhaEncomenda>().HasOne(l => l.produto).WithMany()
-            .HasForeignKey(l => l.ProdutoId).OnDelete(DeleteBehavior.SetNull);
-        // Aula C: as mesmas restrições e relações da Gestão de Loja (o esquema é dela).
-        builder.Entity<LinhaEncomenda>().ToTable(t =>
-        {
-            t.HasCheckConstraint("CK_LinhasEncomenda_QuantidadePedida", "[QuantidadePedida] > 0");
-            t.HasCheckConstraint("CK_LinhasEncomenda_QuantidadeConfirmada",
-                "[QuantidadeConfirmada] >= 0 AND [QuantidadeConfirmada] <= [QuantidadePedida]");
-        });
-        builder.Entity<AcaoEncomenda>().HasOne(a => a.encomenda).WithMany(e => e.acoes)
-            .HasForeignKey(a => a.EncomendaId).OnDelete(DeleteBehavior.Cascade);
-
+        // Os nomes dos hotéis e das categorias são únicos.
         builder.Entity<Hotel>().HasIndex(h => h.Nome).IsUnique();
         builder.Entity<CategoriaAlojamento>().HasIndex(c => c.Nome).IsUnique();
         builder.Entity<Reserva>().HasIndex(r => r.Numero).IsUnique();
-        builder.Entity<Alojamento>().HasOne(a => a.Hotel).WithMany(h => h.Alojamentos)
-            .HasForeignKey(a => a.HotelId).OnDelete(DeleteBehavior.Restrict);
-        builder.Entity<Alojamento>().HasOne(a => a.Categoria).WithMany(c => c.Alojamentos)
-            .HasForeignKey(a => a.CategoriaAlojamentoId).OnDelete(DeleteBehavior.Restrict);
-        builder.Entity<Reserva>().HasOne<ApplicationUser>().WithMany()
-            .HasForeignKey(r => r.ClienteId).OnDelete(DeleteBehavior.Restrict);
-        builder.Entity<LinhaReserva>().HasOne(l => l.Reserva).WithMany(r => r.Linhas)
-            .HasForeignKey(l => l.ReservaId).OnDelete(DeleteBehavior.Cascade);
-        builder.Entity<LinhaReserva>().HasOne(l => l.Alojamento).WithMany(a => a.LinhasReserva)
-            .HasForeignKey(l => l.AlojamentoId).OnDelete(DeleteBehavior.Restrict);
-        builder.Entity<Reserva>().ToTable(t => t.HasCheckConstraint(
-            "CK_Reservas_Datas", "[DataSaida] > [DataEntrada]"));
-        builder.Entity<Reserva>().ToTable(t => t.HasCheckConstraint(
-            "CK_Reservas_Total", "[Total] >= 0"));
-        builder.Entity<LinhaReserva>().ToTable(t => t.HasCheckConstraint(
-            "CK_LinhasReserva_Quantidade", "[Quantidade] > 0"));
+
+        // Cada alojamento pertence a um hotel e a uma categoria.
+        builder.Entity<Alojamento>()
+            .HasOne(a => a.Hotel)
+            .WithMany(h => h.Alojamentos)
+            .HasForeignKey(a => a.HotelId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<Alojamento>()
+            .HasOne(a => a.Categoria)
+            .WithMany(c => c.Alojamentos)
+            .HasForeignKey(a => a.CategoriaAlojamentoId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // A reserva fica associada ao utilizador que a efetuou.
+        builder.Entity<Reserva>()
+            .HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(r => r.ClienteId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Uma reserva contém uma ou várias linhas de alojamento.
+        builder.Entity<LinhaReserva>()
+            .HasOne(l => l.Reserva)
+            .WithMany(r => r.Linhas)
+            .HasForeignKey(l => l.ReservaId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Mantém o alojamento enquanto existir no histórico de uma reserva.
+        builder.Entity<LinhaReserva>()
+            .HasOne(l => l.Alojamento)
+            .WithMany(a => a.LinhasReserva)
+            .HasForeignKey(l => l.AlojamentoId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Restrições para impedir dados inválidos diretamente no SQL Server.
+        builder.Entity<Alojamento>().ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_Alojamentos_Preco", "[PrecoPorNoite] > 0");
+            t.HasCheckConstraint("CK_Alojamentos_Capacidade", "[Capacidade] > 0");
+            t.HasCheckConstraint("CK_Alojamentos_Quantidade", "[QuantidadeDisponivel] >= 0");
+        });
+
+        builder.Entity<Reserva>().ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_Reservas_Datas", "[DataSaida] > [DataEntrada]");
+            t.HasCheckConstraint("CK_Reservas_Total", "[Total] >= 0");
+        });
+
+        builder.Entity<LinhaReserva>().ToTable(t =>
+            t.HasCheckConstraint("CK_LinhasReserva_Quantidade", "[Quantidade] > 0"));
     }
 }
