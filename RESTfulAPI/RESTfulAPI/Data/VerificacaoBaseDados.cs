@@ -1,5 +1,6 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using RESTfulAPI.Autenticacao;
 
 namespace RESTfulAPI.Data;
 
@@ -34,12 +35,23 @@ public static class VerificacaoBaseDados
         // As migrations são aplicadas no projeto GestaoMyHotel.
         try
         {
+            await db.Users.AsNoTracking().OrderBy(u => u.Id).FirstOrDefaultAsync();
+            await db.Roles.AsNoTracking().OrderBy(r => r.Id).FirstOrDefaultAsync();
+            await db.UserTokens.AsNoTracking().OrderBy(t => t.UserId).FirstOrDefaultAsync();
             await db.Moradas.AsNoTracking().OrderBy(m => m.Id).FirstOrDefaultAsync();
             await db.Hoteis.AsNoTracking().OrderBy(h => h.Id).FirstOrDefaultAsync();
             await db.CategoriasAlojamento.AsNoTracking().OrderBy(c => c.Id).FirstOrDefaultAsync();
             await db.Alojamentos.AsNoTracking().OrderBy(a => a.Id).FirstOrDefaultAsync();
             await db.Reservas.AsNoTracking().OrderBy(r => r.Id).FirstOrDefaultAsync();
             await db.LinhasReserva.AsNoTracking().OrderBy(l => l.Id).FirstOrDefaultAsync();
+
+            // O registo de contas precisa do role Cliente, criado pelo projeto de gestão.
+            if (!await db.Roles.AnyAsync(r => r.Name == Perfis.Cliente))
+            {
+                logger.LogCritical("A API não arrancou: o role '{Role}' não existe na base de dados ({Onde}). " +
+                    "Inicie primeiro o projeto GestaoMyHotel para criar os perfis.", Perfis.Cliente, onde);
+                return false;
+            }
         }
         catch (Exception ex)
         {
