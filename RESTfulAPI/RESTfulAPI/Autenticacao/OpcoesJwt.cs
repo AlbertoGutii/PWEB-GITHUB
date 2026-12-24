@@ -8,7 +8,7 @@ public class OpcoesJwt
     // Quem emite o token: a claim "iss" (issuer). A API só aceita tokens com este emissor.
     public string Emissor { get; set; } = "";
 
-    // Para quem é o token: a claim "aud" (audience), as apps FrutiLândia.
+    // Para quem é o token: a claim "aud" (audience), a aplicação MyHotels.
     // Um token feito para outra aplicação, mesmo que assinado por nós, é recusado.
     public string Audiencia { get; set; } = "";
 
