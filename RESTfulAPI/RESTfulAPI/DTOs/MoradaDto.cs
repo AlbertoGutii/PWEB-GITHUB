@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace RESTfulAPI.DTOs;
 
-// Uma morada, como entra e sai da API (registo, "a minha conta" e, na aula C, as encomendas).
+// Uma morada, como entra e sai da API (registo e gestão dos dados da conta do cliente).
 // Sem Id: o cliente não escolhe ids, só os dados.
 /// <summary>Uma morada.</summary>
 public class MoradaDto
