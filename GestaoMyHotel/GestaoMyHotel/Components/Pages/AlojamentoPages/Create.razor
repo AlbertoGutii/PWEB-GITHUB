@@ -65,13 +65,13 @@
                 <InputNumber id="categoriaalojamentoid" @bind-Value="Alojamento.CategoriaAlojamentoId" class="form-control" /> 
                 <ValidationMessage For="() => Alojamento.CategoriaAlojamentoId" class="text-danger" /> 
             </div>        
-            <button type="submit" class="btn btn-primary">Create</button>
+            <button type="submit" class="btn btn-primary" title="Criar"><img src="/img/novo.png" style="height:30px" alt="Criar" /></button>
         </EditForm>
     </div>
 </div>
 
 <div>
-    <a href="/alojamentos">Back to List</a>
+    <a href="/alojamentos" title="Voltar à lista"><img src="/img/backicon.png" style="height:30px" alt="Voltar" /></a>
 </div>
 
 @code {
