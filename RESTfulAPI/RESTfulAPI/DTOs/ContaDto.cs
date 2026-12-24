@@ -7,7 +7,7 @@ namespace RESTfulAPI.DTOs;
 // O email não se muda aqui (é o nome de utilizador).
 /// <summary>A conta de quem tem a sessão iniciada.</summary>
 public record ContaDto(string Id, string Email, string? Nome, string? Apelido,
-    string? Telemovel, long? NIF, MoradaDto? Morada, IList<string> Roles);
+    string? Telemovel, long? NIF, MoradaDto? Morada, string Estado, IList<string> Roles);
 
 // O que entra no PUT /api/auth/me: os dados que o cliente pode mudar.
 // Não traz id: a conta a alterar é sempre a do token. Um id no endereço (PUT /api/contas/abc)
