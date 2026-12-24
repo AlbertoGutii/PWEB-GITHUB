@@ -18,7 +18,7 @@ public static class ContaMapper
 
     // Utilizador → DTO da conta (GET /api/auth/me). Precisa da morada carregada (Include).
     public static ContaDto ToDto(this ApplicationUser u, IList<string> roles) =>
-        new(u.Id, u.Email ?? "", u.Nome, u.Apelido, u.Telemovel, u.NIF, u.morada?.ToDto(), roles);
+        new(u.Id, u.Email ?? "", u.Nome, u.Apelido, u.Telemovel, u.NIF, u.morada?.ToDto(), u.Estado, roles);
 
     public static MoradaDto ToDto(this Morada m) => new()
     {
