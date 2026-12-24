@@ -34,8 +34,8 @@
             <dd class="col-sm-10">@categoriaalojamento.Ativa</dd>
         </dl>
         <EditForm method="post" Model="categoriaalojamento" OnValidSubmit="DeleteCategoriaAlojamento" FormName="delete" Enhance>
-            <button type="submit" class="btn btn-danger" disabled="@(categoriaalojamento is null)">Delete</button> |
-            <a href="/categoriaalojamentos">Back to List</a>
+            <button type="submit" class="btn btn-danger" title="Apagar" disabled="@(categoriaalojamento is null)"><img src="/img/deleteicon.png" style="height:30px" alt="Apagar" /></button> |
+            <a href="/categoriaalojamentos" title="Voltar à lista"><img src="/img/backicon.png" style="height:30px" alt="Voltar" /></a>
         </EditForm>
     }
 </div>
