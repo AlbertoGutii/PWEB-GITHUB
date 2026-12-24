@@ -13,8 +13,7 @@ public abstract class ApiControllerBase : ControllerBase
 {
     // Ficha 8 (aula B): o id de quem fez o pedido, lido do token (a claim "sub").
     // Só tem valor nos endpoints com [Authorize] (nos outros pode não haver token).
-    // O utilizador vem SEMPRE daqui, nunca do endereço: um /api/favoritos/{utilizadorId}
-    // deixava qualquer pessoa ler os favoritos de outra, só mudando o id no URL.
+    // O identificador vem sempre do token, nunca de um parâmetro enviado pelo cliente.
     protected string UtilizadorId => User.FindFirst(NomesClaims.Id)?.Value ?? "";
 
     // NaoEncontrado → 404, Conflito → 409, NaoAutenticado → 401, Proibido → 403, Invalido → 400.
@@ -31,7 +30,7 @@ public abstract class ApiControllerBase : ControllerBase
             _ => StatusCodes.Status400BadRequest
         };
 
-        // O código específico do Service (ex.: "PRODUTO_NOME_REPETIDO") fica no pedido,
+        // O código específico do serviço fica no pedido,
         // para o ErrosApi o pôr na resposta (e, com o Extra de logging, no log).
         HttpContext.Items[ErrosApi.ChaveCodigo] = resultado.Codigo;
 
