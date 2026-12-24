@@ -38,8 +38,8 @@ public class AuthService(
         if (await userManager.FindByEmailAsync(dto.Email) is not null)
             return Resultado<ContaDto>.Conflito(CodigosErro.EmailRepetido, $"Já existe uma conta com o email {dto.Email}.");
 
-        // O role e o estado decide-os a API, não o cliente: um cliente novo é Cliente e fica logo Activo
-        // (os funcionários, que se registam na Gestão de Loja, é que ficam Pendentes).
+        // O role e o estado são definidos pela API: um cliente novo fica com o role Cliente
+        // e o estado Pendente, até ser ativado na aplicação GestaoMyHotel.
         var utilizador = new ApplicationUser
         {
             UserName = dto.Email,
@@ -49,7 +49,7 @@ public class AuthService(
             Telemovel = dto.Telemovel,
             NIF = dto.NIF,
             morada = dto.Morada!.ToEntity(),
-            Estado = EstadoUtilizador.Activo,
+            Estado = EstadoUtilizador.Pendente,
             EmailConfirmed = true
         };
 
