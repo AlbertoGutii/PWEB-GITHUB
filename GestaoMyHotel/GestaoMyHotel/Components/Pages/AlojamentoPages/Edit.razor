@@ -1,39 +1,40 @@
 @page "/alojamentos/edit"
+@using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.EntityFrameworkCore
 @using GestaoMyHotel.Entities
+@using GestaoMyHotel.Interfaces
 @inject IDbContextFactory<GestaoMyHotel.Data.ApplicationDbContext> DbFactory
+@inject IImagensService Imagens
 @inject NavigationManager NavigationManager
 
-<PageTitle>Edit</PageTitle>
+<PageTitle>Editar alojamento</PageTitle>
 
-<h1>Edit</h1>
-
-<h2>Alojamento</h2>
+<h1>Editar alojamento</h1>
 <hr />
 @if (Alojamento is null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>A carregar...</em></p>
 }
 else
 {
     <div class="row">
-        <div class="col-md-4">
+        <div class="col-md-6">
             <EditForm method="post" Model="Alojamento" OnValidSubmit="UpdateAlojamento" FormName="edit" Enhance>
                 <DataAnnotationsValidator />
-                <ValidationSummary role="alert"/>
+                <ValidationSummary role="alert" />
                 <input type="hidden" name="Alojamento.Id" value="@Alojamento.Id" />
                 <div class="mb-3">
                     <label for="nome" class="form-label">Nome:</label>
-                    <InputText id="nome" @bind-Value="Alojamento.Nome" class="form-control" aria-required="true"/>
+                    <InputText id="nome" @bind-Value="Alojamento.Nome" class="form-control" />
                     <ValidationMessage For="() => Alojamento.Nome" class="text-danger" />
                 </div>
                 <div class="mb-3">
-                    <label for="descricao" class="form-label">Descricao:</label>
-                    <InputText id="descricao" @bind-Value="Alojamento.Descricao" class="form-control" aria-required="true"/>
+                    <label for="descricao" class="form-label">Descrição:</label>
+                    <InputTextArea id="descricao" @bind-Value="Alojamento.Descricao" class="form-control" />
                     <ValidationMessage For="() => Alojamento.Descricao" class="text-danger" />
                 </div>
                 <div class="mb-3">
-                    <label for="precopornoite" class="form-label">PrecoPorNoite:</label>
+                    <label for="precopornoite" class="form-label">Preço por noite:</label>
                     <InputNumber id="precopornoite" @bind-Value="Alojamento.PrecoPorNoite" class="form-control" />
                     <ValidationMessage For="() => Alojamento.PrecoPorNoite" class="text-danger" />
                 </div>
@@ -43,41 +44,54 @@ else
                     <ValidationMessage For="() => Alojamento.Capacidade" class="text-danger" />
                 </div>
                 <div class="mb-3">
-                    <label for="quantidadedisponivel" class="form-label">QuantidadeDisponivel:</label>
+                    <label for="quantidadedisponivel" class="form-label">Quantidade disponível:</label>
                     <InputNumber id="quantidadedisponivel" @bind-Value="Alojamento.QuantidadeDisponivel" class="form-control" />
                     <ValidationMessage For="() => Alojamento.QuantidadeDisponivel" class="text-danger" />
                 </div>
                 <div class="mb-3">
-                    <label for="disponivelparareserva" class="form-label">DisponivelParaReserva:</label>
+                    <label for="disponivelparareserva" class="form-label">Disponível para reserva:</label>
                     <InputCheckbox id="disponivelparareserva" @bind-Value="Alojamento.DisponivelParaReserva" class="form-check-input" />
-                    <ValidationMessage For="() => Alojamento.DisponivelParaReserva" class="text-danger" />
                 </div>
                 <div class="mb-3">
-                    <label for="emdestaque" class="form-label">EmDestaque:</label>
+                    <label for="emdestaque" class="form-label">Em destaque:</label>
                     <InputCheckbox id="emdestaque" @bind-Value="Alojamento.EmDestaque" class="form-check-input" />
-                    <ValidationMessage For="() => Alojamento.EmDestaque" class="text-danger" />
                 </div>
                 <div class="mb-3">
-                    <label for="urlimagem" class="form-label">UrlImagem:</label>
-                    <InputText id="urlimagem" @bind-Value="Alojamento.UrlImagem" class="form-control" />
-                    <ValidationMessage For="() => Alojamento.UrlImagem" class="text-danger" />
+                    <label for="imagem" class="form-label">Imagem do alojamento:</label>
+                    @if (Alojamento.Imagem is not null)
+                    {
+                        <div><img src="@Imagens.Src(Alojamento.Imagem, Alojamento.UrlImagem)" alt="Imagem atual do alojamento" style="max-width:250px;max-height:180px;margin-bottom:10px;" /></div>
+                        <p class="form-text">Imagem atual: @Alojamento.UrlImagem</p>
+                    }
+                    <InputFile id="imagem" OnChange="CarregaImagem" accept=".png,.jpg,.jpeg" class="form-control" />
+                    @if (erroImagem is not null)
+                    {
+                        <p class="text-danger">@erroImagem</p>
+                    }
                 </div>
                 <div class="mb-3">
-                    <label for="hotelid" class="form-label">HotelId:</label>
-                    <InputNumber id="hotelid" @bind-Value="Alojamento.HotelId" class="form-control" />
-                    <ValidationMessage For="() => Alojamento.HotelId" class="text-danger" />
+                    <label for="hotelid" class="form-label">Hotel:</label>
+                    <InputSelect id="hotelid" @bind-Value="Alojamento.HotelId" class="form-select">
+                        @foreach (var hotel in hoteis)
+                        {
+                            <option value="@hotel.Id">@hotel.Nome</option>
+                        }
+                    </InputSelect>
                 </div>
                 <div class="mb-3">
-                    <label for="categoriaalojamentoid" class="form-label">CategoriaAlojamentoId:</label>
-                    <InputNumber id="categoriaalojamentoid" @bind-Value="Alojamento.CategoriaAlojamentoId" class="form-control" />
-                    <ValidationMessage For="() => Alojamento.CategoriaAlojamentoId" class="text-danger" />
+                    <label for="categoriaalojamentoid" class="form-label">Categoria:</label>
+                    <InputSelect id="categoriaalojamentoid" @bind-Value="Alojamento.CategoriaAlojamentoId" class="form-select">
+                        @foreach (var categoria in categorias)
+                        {
+                            <option value="@categoria.Id">@categoria.Nome</option>
+                        }
+                    </InputSelect>
                 </div>
                 <button type="submit" class="btn btn-primary" title="Guardar"><img src="/img/saveicon.png" style="height:30px" alt="Guardar" /></button>
             </EditForm>
         </div>
     </div>
 }
-
 <div>
     <a href="/alojamentos" title="Voltar à lista"><img src="/img/backicon.png" style="height:30px" alt="Voltar" /></a>
 </div>
@@ -89,23 +103,38 @@ else
     [SupplyParameterFromForm]
     private Alojamento? Alojamento { get; set; }
 
+    private List<Hotel> hoteis = [];
+    private List<CategoriaAlojamento> categorias = [];
+    private string? erroImagem;
+
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
-        Alojamento ??= await context.Alojamentos.FirstOrDefaultAsync(m => m.Id == Id);
+        Alojamento ??= await context.Alojamentos.FirstOrDefaultAsync(a => a.Id == Id);
+        hoteis = await context.Hoteis.AsNoTracking().Where(h => h.Ativo).OrderBy(h => h.Nome).ToListAsync();
+        categorias = await context.CategoriasAlojamento.AsNoTracking().OrderBy(c => c.Nome).ToListAsync();
 
         if (Alojamento is null)
-        {
             NavigationManager.NavigateTo("notfound");
-        }
     }
 
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task CarregaImagem(InputFileChangeEventArgs e)
+    {
+        erroImagem = Imagens.Valida(e.File.Name, e.File.Size);
+        if (erroImagem is not null) return;
+
+        await using var conteudo = e.File.OpenReadStream(Imagens.TamanhoMaximo);
+        Alojamento!.Imagem = await Imagens.LerBytesAsync(conteudo);
+        Alojamento.UrlImagem = e.File.Name;
+    }
+
     private async Task UpdateAlojamento()
     {
+        if (Alojamento!.HotelId == 0 || Alojamento.CategoriaAlojamentoId == 0)
+            return;
+
         using var context = DbFactory.CreateDbContext();
-        context.Attach(Alojamento!).State = EntityState.Modified;
+        context.Attach(Alojamento).State = EntityState.Modified;
 
         try
         {
@@ -113,22 +142,12 @@ else
         }
         catch (DbUpdateConcurrencyException)
         {
-            if (!AlojamentoExists(Alojamento!.Id))
-            {
+            if (!context.Alojamentos.Any(a => a.Id == Alojamento.Id))
                 NavigationManager.NavigateTo("notfound");
-            }
             else
-            {
                 throw;
-            }
         }
 
         NavigationManager.NavigateTo("/alojamentos");
-    }
-
-    private bool AlojamentoExists(int id)
-    {
-        using var context = DbFactory.CreateDbContext();
-        return context.Alojamentos.Any(e => e.Id == id);
     }
 }
