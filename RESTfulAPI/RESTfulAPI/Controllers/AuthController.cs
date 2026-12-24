@@ -15,7 +15,7 @@ namespace RESTfulAPI.Controllers;
 public class AuthController(IAuthService service, ChavesJwt chaves) : ApiControllerBase
 {
     // POST /api/auth/registar → 201 com a conta, 400 ou 409.
-    /// <summary>Cria uma conta de cliente (role Cliente, estado Activo).</summary>
+    /// <summary>Cria uma conta de cliente (role Cliente, estado Pendente).</summary>
     /// <response code="201">A conta criada. Para usar a loja, é preciso entrar a seguir.</response>
     /// <response code="400">DADOS_INVALIDOS (um campo, em "errors") ou PASSWORD_FRACA.</response>
     /// <response code="409">EMAIL_REPETIDO.</response>
