@@ -111,7 +111,7 @@ else
     {
         using var context = DbFactory.CreateDbContext();
         Alojamento ??= await context.Alojamentos.FirstOrDefaultAsync(a => a.Id == Id);
-        hoteis = await context.Hoteis.AsNoTracking().Where(h => h.Ativo).OrderBy(h => h.Nome).ToListAsync();
+        hoteis = await context.Hoteis.AsNoTracking().OrderBy(h => h.Nome).ToListAsync();
         categorias = await context.CategoriasAlojamento.AsNoTracking().OrderBy(c => c.Nome).ToListAsync();
 
         if (Alojamento is null)
