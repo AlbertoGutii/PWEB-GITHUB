@@ -61,23 +61,26 @@ public class validarNIF : ValidationAttribute
         if (value == null)
             return new ValidationResult("O NIF é obrigatório.");
 
-        // "is not long nif": se o valor não for um long, erro; se for, fica na variável nif.
         if (value is not long nif || nif.ToString().Length != 9)
             return new ValidationResult("O NIF deve conter exatamente 9 dígitos.");
 
-        // Soma dos 8 primeiros dígitos, multiplicados por 9, 8, 7, ..., 2.
-        // (s[i] - '0') converte o carácter '7' no número 7.
-        string s = nif.ToString();
+        string nifString = nif.ToString();
+
+        // O primeiro dígito tem de estar entre 1 e 9.
+        int primeiroDigito = int.Parse(nifString[0].ToString());
+        if (primeiroDigito < 1 || primeiroDigito > 9)
+            return new ValidationResult("O NIF é inválido.");
+
+        // Calcula o dígito de controlo com os primeiros oito dígitos.
         int total = 0;
         for (int i = 0; i < 8; i++)
-            total += (s[i] - '0') * (9 - i);
+            total += int.Parse(nifString[i].ToString()) * (9 - i);
 
-        // O dígito de controlo é 11 menos o resto da divisão por 11 (10 ou 11 contam como 0).
-        int controlo = 11 - (total % 11);
-        if (controlo >= 10) controlo = 0;
+        int digitoDeControlo = 11 - (total % 11);
+        if (digitoDeControlo >= 10)
+            digitoDeControlo = 0;
 
-        // O NIF é válido se o último dígito for igual ao dígito de controlo.
-        return controlo == s[8] - '0'
+        return digitoDeControlo == int.Parse(nifString[8].ToString())
             ? ValidationResult.Success
             : new ValidationResult("O NIF é inválido.");
     }
