@@ -53,65 +53,63 @@ public class ReservasMyHotelsController(AppDbContext db) : ControllerBase
         if (noites > 60)
             return BadRequest(new { mensagem = "A duração máxima de uma reserva é de 60 noites." });
 
+        // Não permite repetir o mesmo alojamento em várias linhas do pedido.
+        var idsAlojamentos = dto.Linhas.Select(l => l.AlojamentoId).ToList();
+        if (idsAlojamentos.Distinct().Count() != idsAlojamentos.Count)
+            return BadRequest(new { mensagem = "Cada tipo de alojamento só pode aparecer uma vez na reserva." });
+
         await using var transacao = await db.Database.BeginTransactionAsync(
             System.Data.IsolationLevel.Serializable, cancellationToken);
 
         var cliente = await db.Users.SingleOrDefaultAsync(u => u.Id == clienteId, cancellationToken);
-        if (cliente is null) return Unauthorized();
+        if (cliente is null || cliente.Estado != EstadoUtilizador.Activo)
+            return Unauthorized();
 
-        var alojamento = await db.Alojamentos
+        var alojamentos = await db.Alojamentos
             .Include(a => a.Hotel)
             .Include(a => a.Categoria)
-            .SingleOrDefaultAsync(a => a.Id == dto.AlojamentoId, cancellationToken);
-
-        if (alojamento is null || !alojamento.DisponivelParaReserva || !alojamento.Hotel.Ativo || !alojamento.Categoria.Ativa)
-            return NotFound(new { mensagem = "O alojamento selecionado não está disponível." });
-
-        if (dto.Quantidade > alojamento.QuantidadeDisponivel)
-            return Conflict(new { mensagem = "A quantidade selecionada não está disponível." });
-
-        // Carrega apenas as reservas que se cruzam com o intervalo pedido.
-        // Uma reserva só ocupa unidades nas noites em que está efetivamente ativa.
-        var reservasSobrepostas = await db.LinhasReserva
-            .Where(l => l.AlojamentoId == dto.AlojamentoId
-                && l.Reserva.DataEntrada < dto.DataSaida
-                && l.Reserva.DataSaida > dto.DataEntrada
-                && l.Reserva.Estado != EstadoReserva.Cancelada
-                && l.Reserva.Estado != EstadoReserva.Rejeitada)
-            .Select(l => new
-            {
-                l.Quantidade,
-                l.Reserva.DataEntrada,
-                l.Reserva.DataSaida
-            })
+            .Where(a => idsAlojamentos.Contains(a.Id))
             .ToListAsync(cancellationToken);
 
-        // Calcula o máximo de unidades ocupadas em simultâneo.
-        // Somar todas as reservas sobrepostas podia rejeitar datas que, na realidade,
-        // têm disponibilidade (por exemplo, duas reservas em semanas diferentes).
-        var eventos = new SortedDictionary<int, int>();
-        foreach (var reservaExistente in reservasSobrepostas)
+        if (alojamentos.Count != idsAlojamentos.Count)
+            return NotFound(new { mensagem = "Um ou mais alojamentos selecionados não existem." });
+
+        if (alojamentos.Any(a => !a.DisponivelParaReserva || !a.Hotel.Ativo || !a.Categoria.Ativa))
+            return Conflict(new { mensagem = "Um ou mais alojamentos selecionados já não estão disponíveis para reserva." });
+
+        // O enunciado determina que uma reserva pode incluir vários alojamentos,
+        // mas todos têm de pertencer ao mesmo hotel ou aparthotel.
+        if (alojamentos.Select(a => a.HotelId).Distinct().Count() != 1)
+            return BadRequest(new { mensagem = "Todos os alojamentos de uma reserva têm de pertencer ao mesmo hotel." });
+
+        var linhasReserva = new List<LinhaReserva>();
+        decimal total = 0;
+
+        foreach (var linhaPedido in dto.Linhas)
         {
-            var inicio = Math.Max(reservaExistente.DataEntrada.DayNumber, dto.DataEntrada.DayNumber);
-            var fim = Math.Min(reservaExistente.DataSaida.DayNumber, dto.DataSaida.DayNumber);
+            var alojamento = alojamentos.Single(a => a.Id == linhaPedido.AlojamentoId);
 
-            if (inicio >= fim)
-                continue;
+            if (linhaPedido.Quantidade > alojamento.QuantidadeDisponivel)
+                return Conflict(new { mensagem = $"A quantidade selecionada para '{alojamento.Nome}' não está disponível." });
 
-            eventos[inicio] = eventos.GetValueOrDefault(inicio) + reservaExistente.Quantidade;
-            eventos[fim] = eventos.GetValueOrDefault(fim) - reservaExistente.Quantidade;
+            var ocupacaoMaxima = await ObterOcupacaoMaximaAsync(
+                alojamento.Id, dto.DataEntrada, dto.DataSaida, cancellationToken);
+
+            if (ocupacaoMaxima + linhaPedido.Quantidade > alojamento.QuantidadeDisponivel)
+                return Conflict(new { mensagem = $"Não existe disponibilidade suficiente para '{alojamento.Nome}' nas datas selecionadas." });
+
+            total += alojamento.PrecoPorNoite * noites * linhaPedido.Quantidade;
+
+            linhasReserva.Add(new LinhaReserva
+            {
+                AlojamentoId = alojamento.Id,
+                Quantidade = linhaPedido.Quantidade,
+                PrecoPorNoite = alojamento.PrecoPorNoite,
+                NomeAlojamento = alojamento.Nome,
+                NomeHotel = alojamento.Hotel.Nome,
+                NomeCategoria = alojamento.Categoria.Nome
+            });
         }
-
-        var ocupacaoAtual = 0;
-        var ocupacaoMaxima = 0;
-        foreach (var evento in eventos)
-        {
-            ocupacaoAtual += evento.Value;
-            ocupacaoMaxima = Math.Max(ocupacaoMaxima, ocupacaoAtual);
-        }
-
-        if (ocupacaoMaxima + dto.Quantidade > alojamento.QuantidadeDisponivel)
-            return Conflict(new { mensagem = "Não existe disponibilidade suficiente para as datas selecionadas." });
 
         var nomeCliente = string.Join(" ", new[] { cliente.Nome, cliente.Apelido }
             .Where(p => !string.IsNullOrWhiteSpace(p)));
@@ -124,21 +122,10 @@ public class ReservasMyHotelsController(AppDbContext db) : ControllerBase
             DataEntrada = dto.DataEntrada,
             DataSaida = dto.DataSaida,
             Estado = EstadoReserva.AguardaPagamento,
-            Total = alojamento.PrecoPorNoite * noites * dto.Quantidade,
+            Total = total,
             NomeCliente = string.IsNullOrWhiteSpace(nomeCliente) ? cliente.Email ?? "Cliente" : nomeCliente,
             EmailCliente = cliente.Email ?? "",
-            Linhas =
-            [
-                new LinhaReserva
-                {
-                    AlojamentoId = alojamento.Id,
-                    Quantidade = dto.Quantidade,
-                    PrecoPorNoite = alojamento.PrecoPorNoite,
-                    NomeAlojamento = alojamento.Nome,
-                    NomeHotel = alojamento.Hotel.Nome,
-                    NomeCategoria = alojamento.Categoria.Nome
-                }
-            ]
+            Linhas = linhasReserva
         };
 
         db.Reservas.Add(reserva);
@@ -147,8 +134,18 @@ public class ReservasMyHotelsController(AppDbContext db) : ControllerBase
 
         return Ok(new
         {
-            reserva.Id, reserva.Numero, reserva.DataEntrada, reserva.DataSaida,
-            reserva.Estado, reserva.Total
+            reserva.Id,
+            reserva.Numero,
+            reserva.DataEntrada,
+            reserva.DataSaida,
+            reserva.Estado,
+            reserva.Total,
+            Linhas = reserva.Linhas.Select(l => new
+            {
+                l.NomeAlojamento,
+                l.Quantidade,
+                l.PrecoPorNoite
+            })
         });
     }
 
@@ -165,6 +162,8 @@ public class ReservasMyHotelsController(AppDbContext db) : ControllerBase
         if (reserva.Estado != EstadoReserva.AguardaPagamento)
             return Conflict(new { mensagem = "Esta reserva não está pendente de pagamento." });
 
+        // O pagamento deixa a reserva no estado Paga. A confirmação é uma operação
+        // distinta, realizada na aplicação de gestão pelo funcionário/administrador.
         reserva.Estado = EstadoReserva.Paga;
         reserva.DataPagamento = DateTime.UtcNow;
         reserva.ReferenciaPagamento = "SIM-" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant();
@@ -180,6 +179,53 @@ public class ReservasMyHotelsController(AppDbContext db) : ControllerBase
             reserva.ReferenciaPagamento,
             Mensagem = "Pagamento de demonstração confirmado com sucesso."
         });
+    }
+
+    // Devolve o maior número de unidades já reservadas em simultâneo durante o intervalo.
+    private async Task<int> ObterOcupacaoMaximaAsync(
+        int alojamentoId,
+        DateOnly dataEntrada,
+        DateOnly dataSaida,
+        CancellationToken cancellationToken)
+    {
+        var reservasSobrepostas = await db.LinhasReserva
+            .Where(l => l.AlojamentoId == alojamentoId
+                && l.Reserva.DataEntrada < dataSaida
+                && l.Reserva.DataSaida > dataEntrada
+                && l.Reserva.Estado != EstadoReserva.Cancelada
+                && l.Reserva.Estado != EstadoReserva.Rejeitada)
+            .Select(l => new
+            {
+                l.Quantidade,
+                l.Reserva.DataEntrada,
+                l.Reserva.DataSaida
+            })
+            .ToListAsync(cancellationToken);
+
+        // Cada entrada soma unidades e cada saída liberta-as. As datas de saída
+        // não contam como noites ocupadas, tal como acontece numa reserva de hotel.
+        var eventos = new SortedDictionary<int, int>();
+        foreach (var reservaExistente in reservasSobrepostas)
+        {
+            var inicio = Math.Max(reservaExistente.DataEntrada.DayNumber, dataEntrada.DayNumber);
+            var fim = Math.Min(reservaExistente.DataSaida.DayNumber, dataSaida.DayNumber);
+
+            if (inicio >= fim)
+                continue;
+
+            eventos[inicio] = eventos.GetValueOrDefault(inicio) + reservaExistente.Quantidade;
+            eventos[fim] = eventos.GetValueOrDefault(fim) - reservaExistente.Quantidade;
+        }
+
+        var ocupacaoAtual = 0;
+        var ocupacaoMaxima = 0;
+        foreach (var evento in eventos)
+        {
+            ocupacaoAtual += evento.Value;
+            ocupacaoMaxima = Math.Max(ocupacaoMaxima, ocupacaoAtual);
+        }
+
+        return ocupacaoMaxima;
     }
 
     private string? ObterClienteId() =>
