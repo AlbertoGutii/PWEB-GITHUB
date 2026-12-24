@@ -14,8 +14,7 @@ public static class EstadoUtilizador
 }
 
 // O utilizador: a tabela AspNetUsers. Igual à classe da Gestão de Loja.
-// A API ainda não o usa (o login é na próxima ficha), mas o AppDbContext precisa dele
-// para conhecer as tabelas do Identity que estão na mesma base de dados.
+// A API utiliza esta entidade para autenticação e para ler e atualizar os dados da conta.
 // Herda de IdentityUser, que já traz o Id, o email, o hash da palavra-passe, ...
 // Cada propriedade escrita aqui é mais uma coluna da tabela AspNetUsers.
 public class ApplicationUser : IdentityUser
