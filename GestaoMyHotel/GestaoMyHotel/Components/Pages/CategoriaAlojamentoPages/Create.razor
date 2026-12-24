@@ -35,13 +35,13 @@
                 <InputCheckbox id="ativa" @bind-Value="CategoriaAlojamento.Ativa" class="form-check-input" /> 
                 <ValidationMessage For="() => CategoriaAlojamento.Ativa" class="text-danger" /> 
             </div>        
-            <button type="submit" class="btn btn-primary">Create</button>
+            <button type="submit" class="btn btn-primary" title="Criar"><img src="/img/novo.png" style="height:30px" alt="Criar" /></button>
         </EditForm>
     </div>
 </div>
 
 <div>
-    <a href="/categoriaalojamentos">Back to List</a>
+    <a href="/categoriaalojamentos" title="Voltar à lista"><img src="/img/backicon.png" style="height:30px" alt="Voltar" /></a>
 </div>
 
 @code {
