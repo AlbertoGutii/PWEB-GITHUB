@@ -17,15 +17,13 @@ var builder = WebApplication.CreateBuilder(args);
 
 // ---------- 1. Serviços: o que o contentor de injeção de dependências sabe criar ----------
 
-// A base de dados: a mesma da Gestão de Loja (connection string no appsettings.json).
+// A base de dados: a mesma que é utilizada pelo projeto GestaoMyHotel.
 // "?? throw": se a connection string faltar, a API nem arranca, com uma mensagem clara.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Falta a connection string 'DefaultConnection' no appsettings.json.");
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
 
-// Repositories e Services: uma interface, uma classe. AddScoped: um objeto por pedido HTTP.
-// Quando um controller pede um ICategoriaService, o ASP.NET Core cria um CategoriaService,
-// e para isso cria antes os repositories de que ele precisa, e o AppDbContext. Ninguém faz "new".
+// Os controllers utilizam o AppDbContext através de injeção de dependências.
 
 
 // ---------- Ficha 8 (aula B): quem és e o que podes ----------
@@ -113,8 +111,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
-// 7. Os favoritos e o carrinho na conta (B.4).
-// 8. As encomendas (aula C).
+// Os serviços específicos de MyHotels são registados à medida que forem necessários.
 
 // Os controllers. O fornecedor de metadados faz os erros de validação usarem
 // os nomes do JSON ("preco") em vez dos nomes do C# ("Preco").
@@ -123,7 +120,7 @@ builder.Services.AddControllers(options =>
     options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider());
 
     // As mensagens dos valores que vêm no URL (rota e query string), em português.
-    // Por exemplo, GET /api/produtos?categoriaId=abc dava "The value 'abc' is not valid.";
+    // Por exemplo, GET /api/myhotels/alojamentos?categoriaId=abc dava "The value 'abc' is not valid.";
     // assim dá "O valor 'abc' não é válido." (400, com o erro em "errors", na chave "categoriaId").
     // "NonProperty": os parâmetros dos métodos (como o categoriaId); os outros: as propriedades.
     var mensagens = options.ModelBindingMessageProvider;
@@ -154,7 +151,7 @@ builder.Services.AddSwaggerGen(options =>
     var ficheiroXml = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
     options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, ficheiroXml));
 
-    // Ficha 8 (aula B): o botão Authorize. Cola-se lá o tokenAcesso que o POST /api/auth/entrar devolve,
+    // O botão Authorize do Swagger. Cola-se lá o tokenAcesso que o POST /api/auth/entrar devolve,
     // e o Swagger passa a mandar "Authorization: Bearer <token>" nos pedidos com cadeado.
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
