@@ -42,8 +42,8 @@
             <dd class="col-sm-10">@hotel.Ativo</dd>
         </dl>
         <EditForm method="post" Model="hotel" OnValidSubmit="DeleteHotel" FormName="delete" Enhance>
-            <button type="submit" class="btn btn-danger" disabled="@(hotel is null)">Delete</button> |
-            <a href="/hotels">Back to List</a>
+            <button type="submit" class="btn btn-danger" title="Apagar" disabled="@(hotel is null)"><img src="/img/deleteicon.png" style="height:30px" alt="Apagar" /></button> |
+            <a href="/hotels" title="Voltar à lista"><img src="/img/backicon.png" style="height:30px" alt="Voltar" /></a>
         </EditForm>
     }
 </div>
