@@ -27,11 +27,34 @@ public class MyHotelsController(AppDbContext db) : ControllerBase
                 h.Morada,
                 h.Descricao,
                 Imagem = h.Imagem,
-                TotalAlojamentos = h.Alojamentos.Count(a => a.DisponivelParaReserva)
+                TotalAlojamentos = h.Alojamentos.Count(a => a.DisponivelParaReserva && a.Categoria.Ativa)
             })
             .ToListAsync(cancellationToken);
 
         return Ok(hoteis);
+    }
+
+    /// <summary>Lista as categorias ativas que têm alojamentos visíveis para os clientes.</summary>
+    [HttpGet("categorias")]
+    public async Task<IActionResult> ObterCategorias(CancellationToken cancellationToken)
+    {
+        var categorias = await db.CategoriasAlojamento
+            .AsNoTracking()
+            .Where(c => c.Ativa && c.Alojamentos.Any(a =>
+                a.DisponivelParaReserva && a.Hotel.Ativo))
+            .OrderBy(c => c.Ordem)
+            .ThenBy(c => c.Nome)
+            .Select(c => new
+            {
+                c.Id,
+                c.Nome,
+                c.Descricao,
+                TotalAlojamentos = c.Alojamentos.Count(a =>
+                    a.DisponivelParaReserva && a.Hotel.Ativo)
+            })
+            .ToListAsync(cancellationToken);
+
+        return Ok(categorias);
     }
 
     /// <summary>Lista alojamentos ativos, com filtros opcionais por hotel e categoria.</summary>
