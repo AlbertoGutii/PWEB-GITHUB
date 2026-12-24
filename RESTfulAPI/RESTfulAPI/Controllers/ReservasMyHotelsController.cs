@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using RESTfulAPI.Autenticacao;
 using RESTfulAPI.Data;
 using RESTfulAPI.DTOs;
 using RESTfulAPI.Entities;
@@ -10,7 +11,7 @@ namespace RESTfulAPI.Controllers;
 
 [ApiController]
 [Route("api/myhotels/reservas")]
-[Authorize]
+[Authorize(Roles = Perfis.Cliente)]
 public class ReservasMyHotelsController(AppDbContext db) : ControllerBase
 {
     [HttpGet("minhas")]
@@ -69,15 +70,47 @@ public class ReservasMyHotelsController(AppDbContext db) : ControllerBase
         if (dto.Quantidade > alojamento.QuantidadeDisponivel)
             return Conflict(new { mensagem = "A quantidade selecionada não está disponível." });
 
-        var quantidadeReservada = await db.LinhasReserva
+        // Carrega apenas as reservas que se cruzam com o intervalo pedido.
+        // Uma reserva só ocupa unidades nas noites em que está efetivamente ativa.
+        var reservasSobrepostas = await db.LinhasReserva
             .Where(l => l.AlojamentoId == dto.AlojamentoId
                 && l.Reserva.DataEntrada < dto.DataSaida
                 && l.Reserva.DataSaida > dto.DataEntrada
                 && l.Reserva.Estado != EstadoReserva.Cancelada
                 && l.Reserva.Estado != EstadoReserva.Rejeitada)
-            .SumAsync(l => (int?)l.Quantidade, cancellationToken) ?? 0;
+            .Select(l => new
+            {
+                l.Quantidade,
+                l.Reserva.DataEntrada,
+                l.Reserva.DataSaida
+            })
+            .ToListAsync(cancellationToken);
 
-        if (quantidadeReservada + dto.Quantidade > alojamento.QuantidadeDisponivel)
+        // Calcula o máximo de unidades ocupadas em simultâneo.
+        // Somar todas as reservas sobrepostas podia rejeitar datas que, na realidade,
+        // têm disponibilidade (por exemplo, duas reservas em semanas diferentes).
+        var eventos = new SortedDictionary<int, int>();
+        foreach (var reservaExistente in reservasSobrepostas)
+        {
+            var inicio = Math.Max(reservaExistente.DataEntrada.DayNumber, dto.DataEntrada.DayNumber);
+            var fim = Math.Min(reservaExistente.DataSaida.DayNumber, dto.DataSaida.DayNumber);
+
+            if (inicio >= fim)
+                continue;
+
+            eventos[inicio] = eventos.GetValueOrDefault(inicio) + reservaExistente.Quantidade;
+            eventos[fim] = eventos.GetValueOrDefault(fim) - reservaExistente.Quantidade;
+        }
+
+        var ocupacaoAtual = 0;
+        var ocupacaoMaxima = 0;
+        foreach (var evento in eventos)
+        {
+            ocupacaoAtual += evento.Value;
+            ocupacaoMaxima = Math.Max(ocupacaoMaxima, ocupacaoAtual);
+        }
+
+        if (ocupacaoMaxima + dto.Quantidade > alojamento.QuantidadeDisponivel)
             return Conflict(new { mensagem = "Não existe disponibilidade suficiente para as datas selecionadas." });
 
         var nomeCliente = string.Join(" ", new[] { cliente.Nome, cliente.Apelido }
