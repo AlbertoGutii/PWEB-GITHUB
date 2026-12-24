@@ -11,7 +11,7 @@
 <h1>Index</h1>
 
 <p>
-    <a href="alojamentos/create">Create New</a>
+    <a href="alojamentos/create" title="Novo registo"><img src="/img/novo.png" style="height:50px" alt="Novo registo" /></a>
 </p>
 
 <QuickGrid Class="table" Items="context.Alojamentos">
@@ -27,9 +27,9 @@
     <PropertyColumn Property="alojamento => alojamento.CategoriaAlojamentoId" />
 
     <TemplateColumn Context="alojamento">
-        <a href="@($"alojamentos/edit?id={alojamento.Id}")">Edit</a> |
-        <a href="@($"alojamentos/details?id={alojamento.Id}")">Details</a> |
-        <a href="@($"alojamentos/delete?id={alojamento.Id}")">Delete</a>
+        <a href="@($"alojamentos/edit?id={alojamento.Id}")" title="Editar"><img src="/img/editicon.png" style="height:30px" alt="Editar" /></a> |
+        <a href="@($"alojamentos/details?id={alojamento.Id}")" title="Detalhes"><img src="/img/detailsicon.png" style="height:30px" alt="Detalhes" /></a> |
+        <a href="@($"alojamentos/delete?id={alojamento.Id}")" title="Apagar"><img src="/img/deleteicon.png" style="height:30px" alt="Apagar" /></a>
     </TemplateColumn>
 </QuickGrid>
 
