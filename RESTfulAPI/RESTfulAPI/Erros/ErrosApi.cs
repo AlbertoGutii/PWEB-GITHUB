@@ -55,7 +55,7 @@ public static class ErrosApi
             pd.Detail = detalhe;
 
         // O código específico que o controller deixou (vem do Service), se houver.
-        // Por exemplo "PRODUTO_NOME_REPETIDO" em vez do geral "CONFLITO".
+        // Por exemplo, um código específico da operação em vez do geral "CONFLITO".
         if (contexto.HttpContext.Items[ChaveCodigo] is string codigoDoService)
             codigo = codigoDoService;
 
