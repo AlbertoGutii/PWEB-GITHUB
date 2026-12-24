@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace RESTfulAPI.Entities;
 
-// Representa um hotel ou aparthotel disponibilizado na plataforma.
+// Representa um hotel ou aparthotel registado na plataforma.
 public class Hotel
 {
     public int Id { get; set; }
@@ -19,8 +19,12 @@ public class Hotel
     [StringLength(1000)]
     public string? Descricao { get; set; }
 
+    // Nome original do ficheiro selecionado no projeto de gestão.
     [StringLength(200)]
     public string? UrlImagem { get; set; }
+
+    // Conteúdo da imagem guardado na base de dados.
+    public byte[]? Imagem { get; set; }
 
     public bool Ativo { get; set; } = true;
 
