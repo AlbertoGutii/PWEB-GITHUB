@@ -7,7 +7,7 @@ public class ImagensService : IImagensService
 {
     public long TamanhoMaximo => 512_000;
 
-    private const string SemImagem = "/img/noimage.png";
+    private const string SemImagem = "/img/noproductstrans.png";
     private static readonly string[] Extensoes = [".png", ".jpg", ".jpeg"];
 
     public string? Valida(string nomeFicheiro, long tamanho)
