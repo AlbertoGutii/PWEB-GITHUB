@@ -9,9 +9,9 @@ public enum TipoErro
     Nenhum,
     // O recurso não existe → o controller responde 404.
     NaoEncontrado,
-    // Os dados não servem (por exemplo, uma categoria que não existe) → 400.
+    // Os dados não servem (por exemplo, um alojamento que não existe) → 400.
     Invalido,
-    // Choca com os dados que já existem (nome repetido, categoria com produtos) → 409.
+    // Choca com os dados que já existem (dados que entram em conflito com o estado atual) → 409.
     Conflito,
     // Ficha 8 (aula B): não se sabe quem é (palavra-passe errada, refresh token que já não vale) → 401.
     NaoAutenticado,
@@ -20,7 +20,7 @@ public enum TipoErro
 }
 
 // O resultado de uma operação sem valor de retorno (PUT, DELETE).
-// Se falhou: o tipo de erro, um código estável para a app (ex.: "PRODUTO_NOME_REPETIDO")
+// Se falhou: o tipo de erro, um código estável para a app (ex.: "EMAIL_REPETIDO")
 // e uma mensagem em português, pronta a mostrar ao utilizador.
 // Porquê um Resultado e não uma exceção? Um nome repetido não é um acidente:
 // é uma resposta normal, que se devolve como qualquer outra.
@@ -45,11 +45,11 @@ public class Resultado
 }
 
 // O resultado de uma operação que devolve um valor (GET, POST): o DTO, se correu bem.
-// <T> é um tipo genérico: Resultado<ProdutoDto> leva um ProdutoDto, Resultado<CategoriaDto> uma categoria.
+// <T> é um tipo genérico: Resultado<ContaDto> leva os dados de uma conta; outros resultados podem transportar os dados do recurso correspondente.
 // Herda de Resultado: tem também o Erro, o Codigo e a Mensagem.
 public class Resultado<T> : Resultado
 {
-    // O valor devolvido (por exemplo, o ProdutoDto). Só tem valor se Sucesso for true.
+    // O valor devolvido pela operação. Só tem valor se Sucesso for true.
     public T? Valor { get; init; }
 
     // As mesmas fábricas, a devolver Resultado<T>. O "new" esconde as da classe base,
