@@ -28,8 +28,12 @@ public class Alojamento
 
     public bool EmDestaque { get; set; }
 
+    // Nome original do ficheiro selecionado no projeto de gestão.
     [StringLength(200)]
     public string? UrlImagem { get; set; }
+
+    // Conteúdo da imagem guardado na base de dados.
+    public byte[]? Imagem { get; set; }
 
     public int HotelId { get; set; }
     public Hotel Hotel { get; set; } = null!;
