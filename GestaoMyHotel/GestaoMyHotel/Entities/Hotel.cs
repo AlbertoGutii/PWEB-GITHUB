@@ -3,7 +3,6 @@ using System.ComponentModel.DataAnnotations;
 namespace GestaoMyHotel.Entities;
 
 // Representa um hotel ou aparthotel registado na plataforma.
-// Um hotel pode disponibilizar vários alojamentos.
 public class Hotel
 {
     public int Id { get; set; }
@@ -20,8 +19,12 @@ public class Hotel
     [StringLength(1000)]
     public string? Descricao { get; set; }
 
+    // Nome original do ficheiro selecionado.
     [StringLength(200)]
     public string? UrlImagem { get; set; }
+
+    // Conteúdo da imagem guardado na base de dados.
+    public byte[]? Imagem { get; set; }
 
     public bool Ativo { get; set; } = true;
 
