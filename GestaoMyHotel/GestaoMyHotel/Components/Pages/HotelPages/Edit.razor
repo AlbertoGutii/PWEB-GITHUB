@@ -1,35 +1,36 @@
 @page "/hotels/edit"
+@using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.EntityFrameworkCore
 @using GestaoMyHotel.Entities
+@using GestaoMyHotel.Interfaces
 @inject IDbContextFactory<GestaoMyHotel.Data.ApplicationDbContext> DbFactory
+@inject IImagensService Imagens
 @inject NavigationManager NavigationManager
 
-<PageTitle>Edit</PageTitle>
+<PageTitle>Editar hotel</PageTitle>
 
-<h1>Edit</h1>
-
-<h2>Hotel</h2>
+<h1>Editar hotel</h1>
 <hr />
 @if (Hotel is null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>A carregar...</em></p>
 }
 else
 {
     <div class="row">
-        <div class="col-md-4">
+        <div class="col-md-6">
             <EditForm method="post" Model="Hotel" OnValidSubmit="UpdateHotel" FormName="edit" Enhance>
                 <DataAnnotationsValidator />
-                <ValidationSummary role="alert"/>
+                <ValidationSummary role="alert" />
                 <input type="hidden" name="Hotel.Id" value="@Hotel.Id" />
                 <div class="mb-3">
                     <label for="nome" class="form-label">Nome:</label>
-                    <InputText id="nome" @bind-Value="Hotel.Nome" class="form-control" aria-required="true"/>
+                    <InputText id="nome" @bind-Value="Hotel.Nome" class="form-control" />
                     <ValidationMessage For="() => Hotel.Nome" class="text-danger" />
                 </div>
                 <div class="mb-3">
                     <label for="localidade" class="form-label">Localidade:</label>
-                    <InputText id="localidade" @bind-Value="Hotel.Localidade" class="form-control" aria-required="true"/>
+                    <InputText id="localidade" @bind-Value="Hotel.Localidade" class="form-control" />
                     <ValidationMessage For="() => Hotel.Localidade" class="text-danger" />
                 </div>
                 <div class="mb-3">
@@ -38,26 +39,32 @@ else
                     <ValidationMessage For="() => Hotel.Morada" class="text-danger" />
                 </div>
                 <div class="mb-3">
-                    <label for="descricao" class="form-label">Descricao:</label>
-                    <InputText id="descricao" @bind-Value="Hotel.Descricao" class="form-control" />
+                    <label for="descricao" class="form-label">Descrição:</label>
+                    <InputTextArea id="descricao" @bind-Value="Hotel.Descricao" class="form-control" />
                     <ValidationMessage For="() => Hotel.Descricao" class="text-danger" />
                 </div>
                 <div class="mb-3">
-                    <label for="urlimagem" class="form-label">UrlImagem:</label>
-                    <InputText id="urlimagem" @bind-Value="Hotel.UrlImagem" class="form-control" />
-                    <ValidationMessage For="() => Hotel.UrlImagem" class="text-danger" />
+                    <label for="imagem" class="form-label">Imagem do hotel:</label>
+                    @if (Hotel.Imagem is not null)
+                    {
+                        <div><img src="@Imagens.Src(Hotel.Imagem, Hotel.UrlImagem)" alt="Imagem atual do hotel" style="max-width:250px;max-height:180px;margin-bottom:10px;" /></div>
+                        <p class="form-text">Imagem atual: @Hotel.UrlImagem</p>
+                    }
+                    <InputFile id="imagem" OnChange="CarregaImagem" accept=".png,.jpg,.jpeg" class="form-control" />
+                    @if (erroImagem is not null)
+                    {
+                        <p class="text-danger">@erroImagem</p>
+                    }
                 </div>
                 <div class="mb-3">
                     <label for="ativo" class="form-label">Ativo:</label>
                     <InputCheckbox id="ativo" @bind-Value="Hotel.Ativo" class="form-check-input" />
-                    <ValidationMessage For="() => Hotel.Ativo" class="text-danger" />
                 </div>
                 <button type="submit" class="btn btn-primary" title="Guardar"><img src="/img/saveicon.png" style="height:30px" alt="Guardar" /></button>
             </EditForm>
         </div>
     </div>
 }
-
 <div>
     <a href="/hotels" title="Voltar à lista"><img src="/img/backicon.png" style="height:30px" alt="Voltar" /></a>
 </div>
@@ -69,19 +76,27 @@ else
     [SupplyParameterFromForm]
     private Hotel? Hotel { get; set; }
 
+    private string? erroImagem;
+
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
-        Hotel ??= await context.Hoteis.FirstOrDefaultAsync(m => m.Id == Id);
+        Hotel ??= await context.Hoteis.FirstOrDefaultAsync(h => h.Id == Id);
 
         if (Hotel is null)
-        {
             NavigationManager.NavigateTo("notfound");
-        }
     }
 
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task CarregaImagem(InputFileChangeEventArgs e)
+    {
+        erroImagem = Imagens.Valida(e.File.Name, e.File.Size);
+        if (erroImagem is not null) return;
+
+        await using var conteudo = e.File.OpenReadStream(Imagens.TamanhoMaximo);
+        Hotel!.Imagem = await Imagens.LerBytesAsync(conteudo);
+        Hotel.UrlImagem = e.File.Name;
+    }
+
     private async Task UpdateHotel()
     {
         using var context = DbFactory.CreateDbContext();
@@ -93,22 +108,12 @@ else
         }
         catch (DbUpdateConcurrencyException)
         {
-            if (!HotelExists(Hotel!.Id))
-            {
+            if (!context.Hoteis.Any(h => h.Id == Hotel!.Id))
                 NavigationManager.NavigateTo("notfound");
-            }
             else
-            {
                 throw;
-            }
         }
 
         NavigationManager.NavigateTo("/hotels");
-    }
-
-    private bool HotelExists(int id)
-    {
-        using var context = DbFactory.CreateDbContext();
-        return context.Hoteis.Any(e => e.Id == id);
     }
 }
