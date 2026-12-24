@@ -19,7 +19,7 @@ public class EntrarDto
     [Required(ErrorMessage = "A palavra-passe é obrigatória.")]
     public string Password { get; set; } = "";
 
-    // [AllowedValues]: só aceita um destes textos (o mesmo atributo da TaxaIva, na aula A).
+    // [AllowedValues]: limita o valor aos formatos previstos para este campo.
     /// <summary>A aplicação que pede: "Web" ou "MAUI".</summary>
     /// <example>Web</example>
     [Required(ErrorMessage = "A aplicação é obrigatória.")]
