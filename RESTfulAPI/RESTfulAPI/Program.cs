@@ -40,8 +40,8 @@ var chaves = ChavesJwt.CarregarOuCriar(Path.Combine(builder.Environment.ContentR
 builder.Services.AddSingleton(chaves);
 
 // 3. O Identity, para a API poder procurar utilizadores e verificar palavras-passe (UserManager).
-//    AddIdentityCore (e não AddIdentity): só os serviços, sem os cookies da Gestão de Loja.
-//    As regras da palavra-passe são as de omissão, as mesmas da Gestão de Loja.
+//    AddIdentityCore (e não AddIdentity): só os serviços, sem os cookies da GestaoMyHotel.
+//    As regras da palavra-passe são as de omissão, as mesmas da GestaoMyHotel.
 builder.Services.AddIdentityCore<ApplicationUser>()
     .AddRoles<IdentityRole>()
     .AddErrorDescriber<ErrosIdentityPt>()
