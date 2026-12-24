@@ -165,7 +165,7 @@ public class ReservasMyHotelsController(AppDbContext db) : ControllerBase
         if (reserva.Estado != EstadoReserva.AguardaPagamento)
             return Conflict(new { mensagem = "Esta reserva não está pendente de pagamento." });
 
-        reserva.Estado = EstadoReserva.Confirmada;
+        reserva.Estado = EstadoReserva.Paga;
         reserva.DataPagamento = DateTime.UtcNow;
         reserva.ReferenciaPagamento = "SIM-" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant();
 
