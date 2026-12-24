@@ -88,7 +88,7 @@ public class MyHotelsController(AppDbContext db) : ControllerBase
                 a.Capacidade,
                 a.QuantidadeDisponivel,
                 a.EmDestaque,
-                a.UrlImagem,
+                Imagem = a.Imagem,
                 Hotel = new { a.Hotel.Id, a.Hotel.Nome, a.Hotel.Localidade, a.Hotel.Morada },
                 Categoria = new { a.Categoria.Id, a.Categoria.Nome, a.Categoria.Descricao }
             })
