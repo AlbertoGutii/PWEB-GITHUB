@@ -9,6 +9,7 @@
         <p class="myhotels-eyebrow">MYHOTELS</p>
         <h1>Encontre o alojamento ideal para a sua próxima viagem.</h1>
         <p>Explore hotéis e apartamentos, conheça os alojamentos disponíveis e escolha onde começa a sua próxima experiência.</p>
+        <a class="btn btn-light mt-2" href="/alojamentos">Explorar alojamentos</a>
     </section>
 
     @if (!string.IsNullOrWhiteSpace(erro))
@@ -20,7 +21,7 @@
     }
     else if (aCarregar)
     {
-        <p class="myhotels-loading">A carregar os alojamentos...</p>
+        <p class="myhotels-loading">A carregar a oferta...</p>
     }
     else
     {
@@ -33,6 +34,10 @@
                     <p>@destaque.Hotel.Nome · @destaque.Hotel.Localidade</p>
                     <p>@destaque.Descricao</p>
                     <strong>@destaque.PrecoPorNoite.ToString("C", CulturaPortuguesa) <small>/ noite</small></strong>
+                    <div class="mt-3 d-flex flex-wrap gap-2">
+                        <a class="btn btn-primary" href="@($"/alojamento/{destaque.Id}")">Ver alojamento</a>
+                        <a class="btn btn-outline-primary" href="@($"/reservar/{destaque.Id}")">Reservar</a>
+                    </div>
                 </div>
             </section>
         }
@@ -43,9 +48,8 @@
                     <span class="myhotels-etiqueta">Os nossos destinos</span>
                     <h2>Hotéis e aparthotéis</h2>
                 </div>
-                <span>@(hoteis?.Count ?? 0) alojamentos turísticos</span>
+                <span>@(hoteis?.Count ?? 0) hotéis</span>
             </div>
-
             @if (hoteis is { Count: > 0 })
             {
                 <div class="myhotels-grelha">
@@ -66,54 +70,28 @@
                                 <p class="myhotels-local">@hotel.Localidade</p>
                                 <h3>@hotel.Nome</h3>
                                 <p>@hotel.Descricao</p>
-                                <span>@hotel.TotalAlojamentos alojamentos disponíveis</span>
+                                <span>@hotel.TotalAlojamentos alojamento(s)</span>
                             </div>
                         </article>
                     }
                 </div>
             }
-            else
-            {
-                <p>De momento, não existem hotéis disponíveis.</p>
-            }
         </section>
 
-        <section class="myhotels-seccao">
+        <section class="myhotels-seccao" id="alojamentos">
             <div class="myhotels-titulo">
                 <div>
                     <span class="myhotels-etiqueta">Descubra a oferta</span>
-                    <h2>Alojamentos disponíveis</h2>
+                    <h2>Alojamentos em destaque</h2>
                 </div>
-                <span>@(alojamentos?.Count ?? 0) opções</span>
+                <a href="/alojamentos">Ver todos</a>
             </div>
-
             @if (alojamentos is { Count: > 0 })
             {
-                <div class="myhotels-grelha">
-                    @foreach (var alojamento in alojamentos)
+                <div class="alojamentos-grelha">
+                    @foreach (var alojamento in alojamentos.Take(6))
                     {
-                        <article class="myhotels-cartao">
-                            <div class="myhotels-imagem">
-                                @if (!string.IsNullOrWhiteSpace(alojamento.UrlImagem))
-                                {
-                                    <img src="@alojamento.UrlImagem" alt="@alojamento.Nome" />
-                                }
-                                else
-                                {
-                                    <span>ALOJAMENTO</span>
-                                }
-                            </div>
-                            <div class="myhotels-cartao-corpo">
-                                <p class="myhotels-local">@alojamento.Hotel.Nome · @alojamento.Hotel.Localidade</p>
-                                <h3>@alojamento.Nome</h3>
-                                <p>@alojamento.Descricao</p>
-                                <div class="myhotels-cartao-rodape">
-                                    <span>@alojamento.Categoria.Nome · até @alojamento.Capacidade pessoas</span>
-                                    <strong>@alojamento.PrecoPorNoite.ToString("C", CulturaPortuguesa) <small>/ noite</small></strong>
-                                </div>
-                                <a class="btn btn-primary mt-3" href="@("/reservar/" + alojamento.Id)">Reservar</a>
-                            </div>
-                        </article>
+                        <CartaoAlojamento Alojamento="alojamento" />
                     }
                 </div>
             }
@@ -139,11 +117,9 @@
     {
         aCarregar = true;
         erro = null;
-
         var pedidoHoteis = MyHotelsApi.ObterHoteisAsync();
         var pedidoAlojamentos = MyHotelsApi.ObterAlojamentosAsync();
         var pedidoDestaque = MyHotelsApi.ObterDestaqueAsync();
-
         await Task.WhenAll(pedidoHoteis, pedidoAlojamentos, pedidoDestaque);
 
         if (!pedidoHoteis.Result.Sucesso || !pedidoAlojamentos.Result.Sucesso)

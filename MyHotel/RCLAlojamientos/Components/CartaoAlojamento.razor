@@ -1,0 +1,30 @@
+<article class="alojamento-cartao">
+    <a class="alojamento-cartao-imagem" href="@($"/alojamento/{Alojamento.Id}")">
+        @if (!string.IsNullOrWhiteSpace(Alojamento.UrlImagem))
+        {
+            <img src="@Alojamento.UrlImagem" alt="@Alojamento.Nome" />
+        }
+        else
+        {
+            <span>MYHOTELS</span>
+        }
+    </a>
+    <div class="alojamento-cartao-corpo">
+        <p class="alojamento-cartao-local">@Alojamento.Hotel.Nome · @Alojamento.Hotel.Localidade</p>
+        <h2><a href="@($"/alojamento/{Alojamento.Id}")">@Alojamento.Nome</a></h2>
+        <p>@Alojamento.Descricao</p>
+        <div class="alojamento-cartao-meta">
+            <span>@Alojamento.Categoria.Nome · até @Alojamento.Capacidade pessoa(s)</span>
+            <strong>@Alojamento.PrecoPorNoite.ToString("C", Cultura) <small>/ noite</small></strong>
+        </div>
+        <div class="alojamento-cartao-acoes">
+            <a class="btn btn-primary" href="@($"/alojamento/{Alojamento.Id}")">Ver detalhes</a>
+            <FavoritoAlojamento AlojamentoId="Alojamento.Id" Nome="Alojamento.Nome" />
+        </div>
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public AlojamentoMyHotelsDto Alojamento { get; set; } = default!;
+    private static readonly System.Globalization.CultureInfo Cultura = System.Globalization.CultureInfo.GetCultureInfo("pt-PT");
+}

@@ -1,11 +1,71 @@
 @page "/alojamento/{Id:int}"
-@inject NavigationManager Navegacao
+@inject IMyHotelsApi MyHotelsApi
+
+<PageTitle>@(alojamento?.Nome ?? "Alojamento") | MyHotels</PageTitle>
+
+<main class="alojamento-detalhe-pagina">
+    <a class="alojamento-voltar" href="/alojamentos">← Voltar aos alojamentos</a>
+
+    @if (aCarregar)
+    {
+        <p>A carregar o alojamento...</p>
+    }
+    else if (alojamento is null)
+    {
+        <div class="alert alert-danger">@erro</div>
+        <a class="btn btn-outline-primary" href="/alojamentos">Ver alojamentos</a>
+    }
+    else
+    {
+        <article class="alojamento-detalhe">
+            <div class="alojamento-detalhe-imagem">
+                @if (!string.IsNullOrWhiteSpace(alojamento.UrlImagem))
+                {
+                    <img src="@alojamento.UrlImagem" alt="@alojamento.Nome" />
+                }
+                else
+                {
+                    <span>MYHOTELS</span>
+                }
+            </div>
+            <div class="alojamento-detalhe-conteudo">
+                <p class="alojamento-detalhe-local">@alojamento.Hotel.Nome · @alojamento.Hotel.Localidade</p>
+                <h1>@alojamento.Nome</h1>
+                <p class="alojamento-detalhe-categoria">@alojamento.Categoria.Nome</p>
+                <p>@alojamento.Descricao</p>
+
+                <dl class="alojamento-detalhe-dados">
+                    <dt>Capacidade</dt>
+                    <dd>@alojamento.Capacidade pessoa(s)</dd>
+                    <dt>Unidades disponíveis</dt>
+                    <dd>@alojamento.QuantidadeDisponivel</dd>
+                    <dt>Preço por noite</dt>
+                    <dd>@alojamento.PrecoPorNoite.ToString("C", Cultura)</dd>
+                </dl>
+
+                <div class="alojamento-detalhe-acoes">
+                    <strong>@alojamento.PrecoPorNoite.ToString("C", Cultura) <small>/ noite</small></strong>
+                    <FavoritoAlojamento AlojamentoId="alojamento.Id" Nome="alojamento.Nome" />
+                    <a class="btn btn-primary" href="@($"/reservar/{alojamento.Id}")">Reservar</a>
+                </div>
+            </div>
+        </article>
+    }
+</main>
 
 @code {
     [Parameter] public int Id { get; set; }
+    private static readonly System.Globalization.CultureInfo Cultura = System.Globalization.CultureInfo.GetCultureInfo("pt-PT");
+    private AlojamentoMyHotelsDto? alojamento;
+    private string? erro;
+    private bool aCarregar = true;
 
-    protected override void OnInitialized()
+    protected override async Task OnParametersSetAsync()
     {
-        Navegacao.NavigateTo("/#alojamentos", replace: true);
+        aCarregar = true;
+        var resultado = await MyHotelsApi.ObterAlojamentoAsync(Id);
+        alojamento = resultado.Sucesso ? resultado.Dados : null;
+        erro = resultado.Mensagem ?? "O alojamento não foi encontrado.";
+        aCarregar = false;
     }
 }

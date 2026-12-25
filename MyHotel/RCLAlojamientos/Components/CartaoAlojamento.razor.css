@@ -1,0 +1,33 @@
+.alojamento-cartao {
+    overflow: hidden;
+    border: 1px solid #e3e9e9;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(20, 45, 50, .06);
+}
+.alojamento-cartao-imagem {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 190px;
+    background: linear-gradient(135deg, #dcebe6, #a9c9c1);
+    color: #315d5b;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-decoration: none;
+}
+.alojamento-cartao-imagem img { width: 100%; height: 100%; object-fit: cover; }
+.alojamento-cartao-corpo { padding: 1.15rem; }
+.alojamento-cartao-corpo h2 { margin: .25rem 0 .5rem; font-size: 1.25rem; font-weight: 700; }
+.alojamento-cartao-corpo h2 a { color: inherit; text-decoration: none; }
+.alojamento-cartao-corpo > p:not(.alojamento-cartao-local) { color: #65717e; }
+.alojamento-cartao-local { margin: 0; color: #397c78; font-size: .82rem; font-weight: 600; }
+.alojamento-cartao-meta { display: flex; align-items: end; justify-content: space-between; gap: .75rem; margin-top: 1rem; }
+.alojamento-cartao-meta strong { color: #174e4b; white-space: nowrap; font-size: 1.1rem; }
+.alojamento-cartao-meta small { color: #65717e; font-size: .75rem; font-weight: 400; }
+.alojamento-cartao-acoes { display: flex; align-items: center; gap: .5rem; margin-top: 1rem; }
+.alojamento-favorito { display: inline-flex; align-items: center; gap: .4rem; }
+.alojamento-favorito span:first-child { font-size: 1.2rem; }
+@media (max-width: 600px) {
+    .alojamento-cartao-meta { align-items: start; flex-direction: column; }
+}

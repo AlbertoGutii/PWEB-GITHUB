@@ -1,35 +1,31 @@
-.produto {
-    display: grid;
-    grid-template-columns: minmax(12rem, 24rem) 1fr;
-    gap: 2rem;
+.alojamento-detalhe-pagina, .alojamentos-pagina {
+    max-width: 1240px;
+    margin: 0 auto;
     padding: 1.5rem;
-    border-radius: 0.75rem;
-    background-color: #fff;
+    color: #233044;
 }
-
-@media (max-width: 640px) {
-    .produto { grid-template-columns: 1fr; padding: 1rem; }
-}
-
-.produto-imagem {
-    height: 20rem;
-}
-
-.produto-preco {
-    font-size: 1.5rem;
-}
-
-.produto-dados {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.4rem 1rem;
-}
-
-    .produto-dados dt { font-weight: 600; }
-    .produto-dados dd { margin: 0; }
-
-.produto-botoes {
-    display: flex;
-    gap: 0.5rem;
-    margin-top: 1rem;
+.alojamento-voltar { display: inline-block; margin-bottom: 1.25rem; color: #286b70; text-decoration: none; }
+.alojamento-detalhe { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, 1fr); gap: 2rem; padding: 1.5rem; border: 1px solid #e3e9e9; border-radius: 1rem; background: #fff; }
+.alojamento-detalhe-imagem { display: flex; align-items: center; justify-content: center; min-height: 22rem; overflow: hidden; border-radius: .75rem; background: linear-gradient(135deg, #dcebe6, #a9c9c1); color: #315d5b; font-weight: 700; letter-spacing: .12em; }
+.alojamento-detalhe-imagem img { width: 100%; height: 100%; min-height: 22rem; object-fit: cover; }
+.alojamento-detalhe-conteudo h1 { margin: .25rem 0 .75rem; font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 700; }
+.alojamento-detalhe-local, .alojamento-detalhe-categoria { color: #397c78; font-weight: 600; }
+.alojamento-detalhe-dados { display: grid; grid-template-columns: auto 1fr; gap: .55rem 1rem; margin: 1.5rem 0; }
+.alojamento-detalhe-dados dt { font-weight: 600; }
+.alojamento-detalhe-dados dd { margin: 0; }
+.alojamento-detalhe-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.alojamento-detalhe-acoes > strong { margin-right: auto; color: #174e4b; font-size: 1.35rem; }
+.alojamento-detalhe-acoes small { color: #65717e; font-size: .8rem; font-weight: 400; }
+.alojamentos-cabecalho { padding: 2rem 2.25rem; margin-bottom: 1.75rem; border-radius: 1rem; background: linear-gradient(120deg, #123b45, #286b70); color: #fff; }
+.alojamentos-cabecalho h1 { margin: .35rem 0; font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; }
+.alojamentos-etiqueta { color: #b7d9d3; font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.alojamentos-filtros { display: grid; grid-template-columns: 2fr 1fr auto; align-items: end; gap: 1rem; margin: 1.5rem 0; }
+.alojamentos-resultado { padding-bottom: .6rem; color: #65717e; white-space: nowrap; }
+.alojamentos-grelha { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 1.25rem; }
+@media (max-width: 700px) {
+    .alojamento-detalhe { grid-template-columns: 1fr; padding: 1rem; }
+    .alojamento-detalhe-imagem, .alojamento-detalhe-imagem img { min-height: 15rem; }
+    .alojamentos-filtros { grid-template-columns: 1fr; }
+    .alojamento-detalhe-pagina, .alojamentos-pagina { padding: .75rem; }
+    .alojamentos-cabecalho { padding: 1.5rem 1.25rem; }
 }
