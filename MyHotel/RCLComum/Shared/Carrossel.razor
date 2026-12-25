@@ -1,11 +1,11 @@
-@* Um carrossel genérico: serve para categorias, para produtos, para o que for.
+@* Um carrossel genérico: serve para hotéis, alojamentos ou qualquer coleção.
    @typeparam TItem: o tipo dos elementos é escolhido por quem usa o componente.
    Quem usa decide também COMO se desenha cada elemento (ItemTemplate).
 
    Uso:
    <Carrossel Itens="produtos" MostrarIndicadores="true">
        <ItemTemplate Context="produto">
-           <CartaoProduto Produto="produto" />
+           <p>@produto</p>
        </ItemTemplate>
    </Carrossel>
 
@@ -68,7 +68,7 @@
     // Como se desenha cada elemento. RenderFragment<TItem>: um pedaço de Razor que recebe um TItem.
     [Parameter, EditorRequired] public RenderFragment<TItem> ItemTemplate { get; set; } = default!;
 
-    // Mostrar os pontos por baixo? (sim nos produtos, não nas categorias, como nas figuras)
+    // Mostrar os pontos por baixo? (consoante a coleção, como nas figuras)
     [Parameter] public bool MostrarIndicadores { get; set; }
 
     // Título por cima (opcional).

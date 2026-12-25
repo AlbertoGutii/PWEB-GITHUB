@@ -1,4 +1,4 @@
-/* O CSS global da FrutiLândia, partilhado pela Web e pelo MAUI.
+/* O CSS global do MyHotels, partilhado pela Web e pelo MAUI.
    Está na RCLComum e as apps carregam-no em _content/RCLComum/app.css. */
 
 /* ---------- Variáveis: as cores e as medidas, num só sítio ---------- */
@@ -6,8 +6,8 @@
 :root {
     --cor-primaria: #0aa3c2;     /* azul ciano da barra de topo */
     --cor-primaria-escura: #0b5566; /* texto azul escuro (nomes das categorias) */
-    --cor-fundo-imagem: #f4f1ea;  /* fundo das imagens nos cartões de categoria */
-    --cor-marca: #ffd21f;        /* amarelo do nome "FrutiLândia" */
+    --cor-fundo-imagem: #f4f1ea;  /* fundo das imagens dos alojamentos */
+    --cor-marca: #ffd21f;        /* cor de destaque da marca MyHotels */
     --cor-fundo: #fbf5e6;        /* creme do fundo da loja */
     --cor-texto: #2a2638;
     --cor-sucesso: #2e8b3d;      /* notificações */

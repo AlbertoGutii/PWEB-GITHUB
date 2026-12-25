@@ -1,6 +1,3 @@
-@* O estado de uma encomenda numa etiqueta colorida (aula C). O nome vem da API (EstadoNome).
-   bg-* em vez de text-bg-*: o Bootstrap do template do .NET 8 é o 5.1, que ainda não tem as classes text-bg-*.
-   Amarelo: à espera (do cliente ou da loja). Azul: a andar. Verde: entregue. Cinzento: cancelada. *@
 <span class="badge @Cor">@Nome</span>
 
 @code {
@@ -9,9 +6,9 @@
 
     private string Cor => Estado switch
     {
-        "AguardaPagamento" or "AguardaConfirmacao" => "bg-warning text-dark",
-        "Paga" or "EmPreparacao" or "Enviada" => "bg-info text-dark",
-        "Entregue" => "bg-success",
-        _ => "bg-secondary"
+        "AguardaPagamento" => "bg-warning text-dark",
+        "Paga" or "Confirmada" => "bg-success",
+        "Rejeitada" or "Cancelada" => "bg-secondary",
+        _ => "bg-info text-dark"
     };
 }

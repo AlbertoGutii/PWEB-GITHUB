@@ -1,3 +1,4 @@
 @page "/carrinho"
 @inject NavigationManager Navegacao
-@code { protected override void OnInitialized() => Navegacao.NavigateTo("/#alojamentos", replace: true); }
+@* Rota antiga mantida para encaminhar ligações guardadas para o catálogo de alojamentos. *@
+@code { protected override void OnInitialized() => Navegacao.NavigateTo("/alojamentos", replace: true); }

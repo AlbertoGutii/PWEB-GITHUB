@@ -1,4 +1,4 @@
 @page "/encomendas/nova"
-@attribute [Authorize]
 @inject NavigationManager Navegacao
-@code { protected override void OnInitialized() => Navegacao.NavigateTo("/#alojamentos", replace: true); }
+@* Rota antiga: as reservas são iniciadas a partir do catálogo de alojamentos. *@
+@code { protected override void OnInitialized() => Navegacao.NavigateTo("/alojamentos", replace: true); }

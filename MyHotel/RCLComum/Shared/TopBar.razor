@@ -6,23 +6,22 @@
         <span class="myhotels-marca-simbolo">M</span>
         <span>MyHotels</span>
     </a>
-
     <nav class="myhotels-navegacao" aria-label="Navegação principal">
         <a href="/">Início</a>
         <a href="/#hoteis">Hotéis</a>
         <a href="/#alojamentos">Alojamentos</a>
     </nav>
-
     <nav class="topbar-grupo topbar-conta">
         <AuthorizeView>
             <Authorized>
-                <a class="topbar-ola" href="reservas">As minhas reservas</a>
-                <a class="topbar-ola" href="conta/perfil">A minha conta</a>
+                <a class="topbar-ola" href="/favoritos">Favoritos</a>
+                <a class="topbar-ola" href="/reservas">As minhas reservas</a>
+                <a class="topbar-ola" href="/conta/perfil">A minha conta</a>
                 <button type="button" class="topbar-botao topbar-entrar" @onclick="SairAsync">Sair</button>
             </Authorized>
             <NotAuthorized>
-                <a class="topbar-botao topbar-entrar" href="conta/entrar">Iniciar sessão</a>
-                <a class="topbar-botao topbar-registar" href="conta/registar">Criar conta</a>
+                <a class="topbar-botao topbar-entrar" href="/conta/entrar">Iniciar sessão</a>
+                <a class="topbar-botao topbar-registar" href="/conta/registar">Criar conta</a>
             </NotAuthorized>
         </AuthorizeView>
     </nav>
