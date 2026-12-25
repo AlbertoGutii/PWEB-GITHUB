@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace RCLAPI.Servicos;
 
-// A base de todos os serviços que falam com a RESTfulAPI (CategoriasApi, ProdutosApi, ...).
+// A base de todos os serviços que falam com a RESTfulAPI (MyHotelsApi, AutenticacaoApi, ContaApi, ...).
 // Faz o pedido, e transforma QUALQUER resposta num ResultadoApi:
 //   2xx                → Ok, com os dados lidos do JSON;
 //   4xx/5xx            → Falha, com o "codigo" e o "detail" do ProblemDetails da API (ficha 6);
@@ -14,12 +14,12 @@ namespace RCLAPI.Servicos;
 // Assim, nenhuma exceção chega às páginas.
 // abstract: não se usa sozinha; os serviços herdam dela.
 //
-// Ficha 8 (aula B): os serviços que precisam de sessão (favoritos e carrinho da conta, perfil)
+// Ficha 8 (aula B): os serviços que precisam de sessão (favoritos da conta e perfil)
 // passam também a ISessaoUtilizador. Com ela, esta classe:
 //   1. junta o token a cada pedido: "Authorization: Bearer eyJ...";
 //   2. se a API responder 401 (o token expirou), pede um par novo à sessão e repete o pedido, UMA vez;
 //   3. se não for possível renovar, devolve "A sessão terminou. Entra outra vez."
-// Os serviços do catálogo (categorias, produtos) não passam a sessão: o catálogo é público.
+// Os pedidos públicos do catálogo MyHotels não precisam de sessão.
 // (ISessaoUtilizador? sessao = null): o "= null" deixa os serviços sem sessão como estavam.
 public abstract class ApiClienteBase(IHttpClientFactory fabrica, ISessaoUtilizador? sessao = null)
 {
