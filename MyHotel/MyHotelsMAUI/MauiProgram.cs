@@ -33,6 +33,8 @@ namespace MyHotelsMAUI
             builder.Services.AddScoped<FavoritosLocais>();
             builder.Services.AddScoped<CarrinhoLocal>();
             builder.Services.AddScoped<IFavoritosApi, FavoritosApi>();
+            builder.Services.AddScoped<IFavoritosAlojamentosApi, FavoritosAlojamentosApi>();
+            builder.Services.AddScoped<IFavoritosAlojamentosEstado, FavoritosAlojamentosEstado>();
             builder.Services.AddScoped<ICarrinhoApi, CarrinhoApi>();
             builder.Services.AddScoped<IFavoritosEstado, FavoritosEstado>();
             builder.Services.AddScoped<ICarrinhoEstado, CarrinhoEstado>();

@@ -1,6 +1,8 @@
-@inject IJSRuntime JS
+@inject IFavoritosAlojamentosEstado Favoritos
 
-<button type="button" class="btn btn-outline-secondary alojamento-favorito" title="@(eFavorito ? "Remover dos favoritos" : "Guardar nos favoritos")" aria-pressed="@eFavorito" @onclick="AlternarAsync">
+<button type="button" class="btn btn-outline-secondary alojamento-favorito"
+        title="@(eFavorito ? "Remover dos favoritos" : "Guardar nos favoritos")"
+        aria-pressed="@eFavorito" disabled="@aProcessar" @onclick="AlternarAsync">
     <span aria-hidden="true">@(eFavorito ? "♥" : "♡")</span>
     <span>@(eFavorito ? "Guardado" : "Favorito")</span>
 </button>
@@ -8,36 +10,36 @@
 @code {
     [Parameter, EditorRequired] public int AlojamentoId { get; set; }
     [Parameter] public string Nome { get; set; } = "Alojamento";
-    private const string ChaveFavoritos = "myhotels.alojamentos.favoritos";
     private bool eFavorito;
+    private bool aProcessar;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Favoritos.Mudou += Atualizar;
+        await Favoritos.CarregarAsync();
+        eFavorito = Favoritos.EFavorito(AlojamentoId);
+    }
 
     protected override async Task OnParametersSetAsync()
     {
-        try
-        {
-            var json = await JS.InvokeAsync<string?>("localStorage.getItem", ChaveFavoritos);
-            var ids = string.IsNullOrWhiteSpace(json)
-                ? new HashSet<int>()
-                : System.Text.Json.JsonSerializer.Deserialize<HashSet<int>>(json) ?? [];
-            eFavorito = ids.Contains(AlojamentoId);
-        }
-        catch (InvalidOperationException)
-        {
-            eFavorito = false;
-        }
+        await Favoritos.CarregarAsync();
+        eFavorito = Favoritos.EFavorito(AlojamentoId);
     }
 
     private async Task AlternarAsync()
     {
-        var json = await JS.InvokeAsync<string?>("localStorage.getItem", ChaveFavoritos);
-        var ids = string.IsNullOrWhiteSpace(json)
-            ? new HashSet<int>()
-            : System.Text.Json.JsonSerializer.Deserialize<HashSet<int>>(json) ?? [];
-
-        if (!ids.Add(AlojamentoId))
-            ids.Remove(AlojamentoId);
-
-        await JS.InvokeVoidAsync("localStorage.setItem", ChaveFavoritos, System.Text.Json.JsonSerializer.Serialize(ids));
-        eFavorito = ids.Contains(AlojamentoId);
+        if (aProcessar) return;
+        aProcessar = true;
+        var resposta = await Favoritos.AlternarAsync(AlojamentoId);
+        if (resposta.Sucesso) eFavorito = resposta.Dados;
+        aProcessar = false;
     }
+
+    private void Atualizar() => _ = InvokeAsync(() =>
+    {
+        eFavorito = Favoritos.EFavorito(AlojamentoId);
+        StateHasChanged();
+    });
+
+    public void Dispose() => Favoritos.Mudou -= Atualizar;
 }

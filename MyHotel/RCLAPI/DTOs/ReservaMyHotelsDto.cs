@@ -2,10 +2,15 @@ namespace RCLAPI.DTOs;
 
 public class CriarReservaMyHotelsDto
 {
-    public int AlojamentoId { get; set; }
-    public int Quantidade { get; set; }
+    public List<LinhaCriarReservaMyHotelsDto> Linhas { get; set; } = [];
     public DateOnly DataEntrada { get; set; }
     public DateOnly DataSaida { get; set; }
+}
+
+public class LinhaCriarReservaMyHotelsDto
+{
+    public int AlojamentoId { get; set; }
+    public int Quantidade { get; set; } = 1;
 }
 
 public class ReservaMyHotelsDto

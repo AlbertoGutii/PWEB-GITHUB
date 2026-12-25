@@ -1,0 +1,95 @@
+using System.Security.Claims;
+using System.Text.Json;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using RESTfulAPI.Autenticacao;
+using RESTfulAPI.Data;
+
+namespace RESTfulAPI.Controllers;
+
+[ApiController]
+[Route("api/myhotels/favoritos")]
+[Authorize(Roles = Perfis.Cliente)]
+public class FavoritosMyHotelsController(AppDbContext db) : ControllerBase
+{
+    private const string Fornecedor = "MyHotels";
+    private const string Chave = "AlojamentosFavoritos";
+
+    [HttpGet]
+    public async Task<IActionResult> Obter(CancellationToken ct)
+    {
+        var userId = ObterClienteId();
+        return userId is null ? Unauthorized() : Ok(await LerIdsAsync(userId, ct));
+    }
+
+    [HttpPut("{alojamentoId:int}")]
+    public async Task<IActionResult> Adicionar(int alojamentoId, CancellationToken ct)
+    {
+        var userId = ObterClienteId();
+        if (userId is null) return Unauthorized();
+        var existe = await db.Alojamentos.AnyAsync(a => a.Id == alojamentoId &&
+            a.DisponivelParaReserva && a.Hotel.Ativo && a.Categoria.Ativa, ct);
+        if (!existe) return NotFound(new { mensagem = "O alojamento não existe ou não está disponível." });
+        var ids = await LerIdsAsync(userId, ct);
+        if (ids.Add(alojamentoId)) await GuardarIdsAsync(userId, ids, ct);
+        return Ok(ids.Order().ToList());
+    }
+
+    [HttpDelete("{alojamentoId:int}")]
+    public async Task<IActionResult> Remover(int alojamentoId, CancellationToken ct)
+    {
+        var userId = ObterClienteId();
+        if (userId is null) return Unauthorized();
+        var ids = await LerIdsAsync(userId, ct);
+        if (ids.Remove(alojamentoId)) await GuardarIdsAsync(userId, ids, ct);
+        return Ok(ids.Order().ToList());
+    }
+
+    [HttpPost("sincronizar")]
+    public async Task<IActionResult> Sincronizar([FromBody] List<int> alojamentoIds, CancellationToken ct)
+    {
+        var userId = ObterClienteId();
+        if (userId is null) return Unauthorized();
+        var pretendidos = alojamentoIds.Where(id => id > 0).ToHashSet();
+        var validos = await db.Alojamentos.Where(a => pretendidos.Contains(a.Id) &&
+            a.DisponivelParaReserva && a.Hotel.Ativo && a.Categoria.Ativa)
+            .Select(a => a.Id).ToListAsync(ct);
+        var ids = await LerIdsAsync(userId, ct);
+        ids.UnionWith(validos);
+        await GuardarIdsAsync(userId, ids, ct);
+        return Ok(ids.Order().ToList());
+    }
+
+    private async Task<HashSet<int>> LerIdsAsync(string userId, CancellationToken ct)
+    {
+        var token = await db.UserTokens.AsNoTracking().SingleOrDefaultAsync(t =>
+            t.UserId == userId && t.LoginProvider == Fornecedor && t.Name == Chave, ct);
+        if (string.IsNullOrWhiteSpace(token?.Value)) return [];
+        try { return JsonSerializer.Deserialize<HashSet<int>>(token.Value) ?? []; }
+        catch (JsonException) { return []; }
+    }
+
+    private async Task GuardarIdsAsync(string userId, HashSet<int> ids, CancellationToken ct)
+    {
+        var token = await db.UserTokens.SingleOrDefaultAsync(t =>
+            t.UserId == userId && t.LoginProvider == Fornecedor && t.Name == Chave, ct);
+        if (ids.Count == 0)
+        {
+            if (token is not null) db.UserTokens.Remove(token);
+        }
+        else if (token is null)
+        {
+            db.UserTokens.Add(new IdentityUserToken<string> {
+                UserId = userId, LoginProvider = Fornecedor, Name = Chave,
+                Value = JsonSerializer.Serialize(ids.Order().ToArray())
+            });
+        }
+        else token.Value = JsonSerializer.Serialize(ids.Order().ToArray());
+        await db.SaveChangesAsync(ct);
+    }
+
+    private string? ObterClienteId() =>
+        User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+}

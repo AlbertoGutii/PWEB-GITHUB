@@ -1,24 +1,15 @@
 @page "/favoritos"
-@inject IJSRuntime JS
-@inject IMyHotelsApi MyHotelsApi
+@inject IFavoritosAlojamentosEstado Favoritos
 
 <PageTitle>Os meus favoritos | MyHotels</PageTitle>
-
 <main class="alojamentos-pagina">
     <header class="alojamentos-cabecalho">
         <span class="alojamentos-etiqueta">A sua seleção</span>
         <h1>Os meus favoritos</h1>
-        <p>Os alojamentos que guardou neste dispositivo.</p>
+        <p>Os alojamentos que guardou na sua conta ou neste dispositivo.</p>
     </header>
-
-    @if (aCarregar)
-    {
-        <p>A carregar os favoritos...</p>
-    }
-    else if (!string.IsNullOrWhiteSpace(erro))
-    {
-        <div class="alert alert-danger">@erro</div>
-    }
+    @if (aCarregar) { <p>A carregar os favoritos...</p> }
+    else if (!string.IsNullOrWhiteSpace(erro)) { <div class="alert alert-danger">@erro</div> }
     else if (favoritos.Count == 0)
     {
         <div class="alert alert-info">Ainda não guardou alojamentos como favoritos.</div>
@@ -27,45 +18,31 @@
     else
     {
         <section class="alojamentos-grelha">
-            @foreach (var alojamento in favoritos)
-            {
-                <CartaoAlojamento Alojamento="alojamento" />
-            }
+            @foreach (var alojamento in favoritos) { <CartaoAlojamento Alojamento="alojamento" /> }
         </section>
     }
 </main>
 
 @code {
-    private const string ChaveFavoritos = "myhotels.alojamentos.favoritos";
     private List<AlojamentoMyHotelsDto> favoritos = [];
     private string? erro;
     private bool aCarregar = true;
 
     protected override async Task OnInitializedAsync()
     {
-        try
-        {
-            var json = await JS.InvokeAsync<string?>("localStorage.getItem", ChaveFavoritos);
-            var ids = string.IsNullOrWhiteSpace(json)
-                ? new HashSet<int>()
-                : System.Text.Json.JsonSerializer.Deserialize<HashSet<int>>(json) ?? [];
-            if (ids.Count > 0)
-            {
-                var resultado = await MyHotelsApi.ObterAlojamentosAsync();
-                if (!resultado.Sucesso)
-                    erro = resultado.Mensagem;
-                else
-                    favoritos = (resultado.Dados ?? []).Where(a => ids.Contains(a.Id)).ToList();
-            }
-        }
-        catch (InvalidOperationException)
-        {
-            erro = "Não foi possível aceder aos favoritos neste momento.";
-        }
-        catch (System.Text.Json.JsonException)
-        {
-            erro = "A lista de favoritos guardada não é válida.";
-        }
+        Favoritos.Mudou += Atualizar;
+        await CarregarAsync();
+    }
+
+    private async Task CarregarAsync()
+    {
+        aCarregar = true;
+        var resposta = await Favoritos.ObterAlojamentosAsync();
+        if (resposta.Sucesso) { favoritos = resposta.Dados ?? []; erro = null; }
+        else erro = resposta.Mensagem;
         aCarregar = false;
     }
+
+    private void Atualizar() => _ = InvokeAsync(CarregarAsync);
+    public void Dispose() => Favoritos.Mudou -= Atualizar;
 }

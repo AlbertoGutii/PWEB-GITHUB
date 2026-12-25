@@ -4,136 +4,126 @@
 @inject NavigationManager Navegacao
 
 <PageTitle>Efetuar reserva | MyHotels</PageTitle>
-
 <div class="myhotels-home">
-    <section class="myhotels-seccao">
-        <span class="myhotels-etiqueta">A sua próxima estadia</span>
-        <h1>Efetuar reserva</h1>
-
-        @if (aCarregar)
+<section class="myhotels-seccao">
+    <span class="myhotels-etiqueta">A sua próxima estadia</span>
+    <h1>Efetuar reserva</h1>
+    @if (aCarregar) { <p>A carregar os dados do alojamento...</p> }
+    else if (alojamentoInicial is null) { <div class="alert alert-danger">@erro</div> }
+    else
+    {
+        <div class="card my-3"><div class="card-body">
+            <h2 class="h4">@alojamentoInicial.Hotel.Nome</h2>
+            <p>@alojamentoInicial.Hotel.Localidade</p>
+            <p>Escolha um ou vários tipos de alojamento deste mesmo hotel.</p>
+        </div></div>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6"><label class="form-label" for="entrada">Data de entrada</label>
+                <InputDate id="entrada" class="form-control" @bind-Value="dataEntrada" /></div>
+            <div class="col-md-6"><label class="form-label" for="saida">Data de saída</label>
+                <InputDate id="saida" class="form-control" @bind-Value="dataSaida" /></div>
+        </div>
+        <h2 class="h4">Alojamentos a incluir</h2>
+        <div class="d-grid gap-3">
+        @foreach (var item in alojamentosHotel)
         {
-            <p>A carregar os dados do alojamento...</p>
-        }
-        else if (alojamento is null)
-        {
-            <div class="alert alert-danger">@erro</div>
-        }
-        else
-        {
-            <div class="card my-3">
-                <div class="card-body">
-                    <h2 class="h4">@alojamento.Nome</h2>
-                    <p>@alojamento.Hotel.Nome · @alojamento.Hotel.Localidade</p>
-                    <p>@alojamento.Categoria.Nome · Capacidade máxima: @alojamento.Capacidade pessoa(s)</p>
-                    <strong>@alojamento.PrecoPorNoite.ToString("C", Cultura) / noite</strong>
+            var selecionado = quantidades.ContainsKey(item.Id);
+            <article class="card"><div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div><h3 class="h5">@item.Nome</h3>
+                    <p class="mb-1">@item.Categoria.Nome · até @item.Capacidade pessoa(s)</p>
+                    <p class="mb-1">@item.PrecoPorNoite.ToString("C", Cultura) / noite</p>
+                    <small class="text-muted">@item.QuantidadeDisponivel unidade(s) disponíveis</small>
                 </div>
-            </div>
-
-            <EditForm Model="pedido" OnValidSubmit="CriarAsync">
-                <DataAnnotationsValidator />
-                <ValidationSummary />
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <label class="form-label" for="entrada">Data de entrada</label>
-                        <InputDate id="entrada" class="form-control" @bind-Value="pedido.DataEntrada" />
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label" for="saida">Data de saída</label>
-                        <InputDate id="saida" class="form-control" @bind-Value="pedido.DataSaida" />
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label" for="quantidade">Quantidade</label>
-                        <InputNumber id="quantidade" class="form-control" @bind-Value="pedido.Quantidade" min="1" max="@alojamento.QuantidadeDisponivel" />
-                    </div>
+                <div class="d-flex align-items-center gap-2">
+                    <label for="@($"qtd-{item.Id}")">Incluir</label>
+                    <input type="checkbox" class="form-check-input" checked="@selecionado"
+                           @onchange="e => AlterarSelecao(item.Id, (bool?)e.Value == true)" />
+                    <input id="@($"qtd-{item.Id}")" type="number" class="form-control" style="width:90px"
+                           min="1" max="@item.QuantidadeDisponivel" disabled="@(!selecionado)"
+                           value="@(selecionado ? quantidades[item.Id] : 1)"
+                           @onchange="e => AlterarQuantidade(item.Id, e.Value?.ToString())" />
                 </div>
-                @if (!string.IsNullOrWhiteSpace(erro))
-                {
-                    <div class="alert alert-danger mt-3">@erro</div>
-                }
-                <button class="btn btn-primary mt-3" type="submit" disabled="@aEnviar">
-                    @(aEnviar ? "A criar reserva..." : "Confirmar reserva")
-                </button>
-            </EditForm>
+            </div></article>
         }
-    </section>
-</div>
+        </div>
+        <p class="mt-3"><strong>@quantidades.Count tipo(s) selecionado(s)</strong></p>
+        @if (!string.IsNullOrWhiteSpace(erro)) { <div class="alert alert-danger mt-3">@erro</div> }
+        <button class="btn btn-primary mt-3" disabled="@aEnviar" @onclick="CriarAsync">
+            @(aEnviar ? "A criar reserva..." : "Confirmar reserva")
+        </button>
+    }
+</section></div>
 
 @code {
     [Parameter] public int AlojamentoId { get; set; }
     private static readonly System.Globalization.CultureInfo Cultura = System.Globalization.CultureInfo.GetCultureInfo("pt-PT");
-    private AlojamentoMyHotelsDto? alojamento;
+    private AlojamentoMyHotelsDto? alojamentoInicial;
+    private List<AlojamentoMyHotelsDto> alojamentosHotel = [];
+    private Dictionary<int, int> quantidades = [];
+    private DateTime dataEntrada = DateTime.Today.AddDays(1);
+    private DateTime dataSaida = DateTime.Today.AddDays(2);
     private string? erro;
     private bool aCarregar = true;
     private bool aEnviar;
-    private PedidoReserva pedido = new();
 
     protected override async Task OnParametersSetAsync()
     {
-        aCarregar = true;
-        var resultado = await MyHotelsApi.ObterAlojamentoAsync(AlojamentoId);
-        if (resultado.Sucesso)
+        aCarregar = true; erro = null;
+        var resposta = await MyHotelsApi.ObterAlojamentoAsync(AlojamentoId);
+        if (!resposta.Sucesso || resposta.Dados is null)
         {
-            alojamento = resultado.Dados;
-            pedido.DataEntrada = DateTime.Today.AddDays(1);
-            pedido.DataSaida = DateTime.Today.AddDays(2);
-            pedido.Quantidade = 1;
-            erro = null;
+            erro = resposta.Mensagem ?? "O alojamento não foi encontrado.";
+            aCarregar = false; return;
         }
-        else erro = resultado.Mensagem;
+        alojamentoInicial = resposta.Dados;
+        var lista = await MyHotelsApi.ObterAlojamentosAsync(hotelId: alojamentoInicial.Hotel.Id);
+        if (!lista.Sucesso)
+        {
+            erro = lista.Mensagem; aCarregar = false; return;
+        }
+        alojamentosHotel = lista.Dados ?? [];
+        quantidades = new() { [AlojamentoId] = 1 };
         aCarregar = false;
+    }
+
+    private void AlterarSelecao(int id, bool ativo)
+    {
+        if (!ativo) { quantidades.Remove(id); return; }
+        var item = alojamentosHotel.FirstOrDefault(a => a.Id == id);
+        if (item is not null && item.QuantidadeDisponivel > 0) quantidades[id] = 1;
+    }
+
+    private void AlterarQuantidade(int id, string? valor)
+    {
+        if (quantidades.ContainsKey(id) && int.TryParse(valor, out var quantidade))
+            quantidades[id] = quantidade;
     }
 
     private async Task CriarAsync()
     {
-        if (alojamento is null || aEnviar) return;
-
-        if (pedido.DataEntrada.Date < DateTime.Today)
+        if (alojamentoInicial is null || aEnviar) return;
+        if (dataEntrada.Date < DateTime.Today) { erro = "A data de entrada não pode ser anterior a hoje."; return; }
+        if (dataSaida.Date <= dataEntrada.Date) { erro = "A data de saída deve ser posterior à data de entrada."; return; }
+        if ((dataSaida.Date - dataEntrada.Date).TotalDays > 60) { erro = "A estadia não pode ultrapassar 60 noites."; return; }
+        if (quantidades.Count == 0) { erro = "Selecione pelo menos um tipo de alojamento."; return; }
+        foreach (var linha in quantidades)
         {
-            erro = "A data de entrada não pode ser anterior a hoje.";
-            return;
-        }
-        if (pedido.DataSaida.Date <= pedido.DataEntrada.Date)
-        {
-            erro = "A data de saída deve ser posterior à data de entrada.";
-            return;
-        }
-        if ((pedido.DataSaida.Date - pedido.DataEntrada.Date).TotalDays > 60)
-        {
-            erro = "A estadia não pode ultrapassar 60 noites.";
-            return;
-        }
-        if (pedido.Quantidade < 1 || pedido.Quantidade > alojamento.QuantidadeDisponivel)
-        {
-            erro = "A quantidade indicada não está disponível.";
-            return;
+            var item = alojamentosHotel.Single(a => a.Id == linha.Key);
+            if (linha.Value < 1 || linha.Value > item.QuantidadeDisponivel)
+            { erro = $"A quantidade selecionada para '{item.Nome}' não é válida."; return; }
         }
 
-        aEnviar = true;
-        erro = null;
-
-        var resultado = await MyHotelsApi.CriarReservaAsync(new CriarReservaMyHotelsDto
-        {
-            AlojamentoId = AlojamentoId,
-            Quantidade = pedido.Quantidade,
-            DataEntrada = DateOnly.FromDateTime(pedido.DataEntrada),
-            DataSaida = DateOnly.FromDateTime(pedido.DataSaida)
-        });
-
+        aEnviar = true; erro = null;
+        var pedido = new CriarReservaMyHotelsDto {
+            DataEntrada = DateOnly.FromDateTime(dataEntrada),
+            DataSaida = DateOnly.FromDateTime(dataSaida),
+            Linhas = quantidades.Select(l => new LinhaCriarReservaMyHotelsDto {
+                AlojamentoId = l.Key, Quantidade = l.Value
+            }).ToList()
+        };
+        var resultado = await MyHotelsApi.CriarReservaAsync(pedido);
         aEnviar = false;
-        if (!resultado.Sucesso)
-        {
-            erro = resultado.Mensagem;
-            return;
-        }
-
+        if (!resultado.Sucesso) { erro = resultado.Mensagem; return; }
         Navegacao.NavigateTo("/reservas");
-    }
-
-    private class PedidoReserva
-    {
-        [System.ComponentModel.DataAnnotations.Range(1, 20, ErrorMessage = "A quantidade deve ser superior a zero.")]
-        public int Quantidade { get; set; } = 1;
-        public DateTime DataEntrada { get; set; } = DateTime.Today.AddDays(1);
-        public DateTime DataSaida { get; set; } = DateTime.Today.AddDays(2);
     }
 }
