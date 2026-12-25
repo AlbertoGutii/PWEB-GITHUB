@@ -6,6 +6,7 @@ using RESTfulAPI.Autenticacao;
 using RESTfulAPI.Data;
 using RESTfulAPI.DTOs;
 using RESTfulAPI.Entities;
+using RESTfulAPI.Mappers;
 
 namespace RESTfulAPI.Controllers;
 
@@ -23,24 +24,17 @@ public class ReservasMyHotelsController(AppDbContext db) : ControllerBase
         var reservas = await db.Reservas
             .AsNoTracking()
             .Where(r => r.ClienteId == clienteId)
+            .Include(r => r.Linhas)
             .OrderByDescending(r => r.DataCriacao)
-            .Select(r => new
-            {
-                r.Id, r.Numero, r.DataCriacao, r.DataEntrada, r.DataSaida,
-                r.Estado, r.Total, r.DataPagamento,
-                Linhas = r.Linhas.Select(l => new
-                {
-                    l.Id, l.NomeAlojamento, l.NomeHotel, l.NomeCategoria,
-                    l.Quantidade, l.PrecoPorNoite
-                })
-            })
             .ToListAsync(cancellationToken);
 
-        return Ok(reservas);
+        return Ok(reservas.Select(r => r.ToDto()));
     }
 
     [HttpPost]
-    public async Task<IActionResult> CriarReserva(CriarReservaMyHotelsDto dto, CancellationToken cancellationToken)
+    public async Task<IActionResult> CriarReserva(
+        [FromBody] CriarReservaMyHotelsDto dto,
+        CancellationToken cancellationToken)
     {
         var clienteId = ObterClienteId();
         if (clienteId is null) return Unauthorized();
@@ -77,8 +71,7 @@ public class ReservasMyHotelsController(AppDbContext db) : ControllerBase
         if (alojamentos.Any(a => !a.DisponivelParaReserva || !a.Hotel.Ativo || !a.Categoria.Ativa))
             return Conflict(new { mensagem = "Um ou mais alojamentos selecionados já não estão disponíveis para reserva." });
 
-        // O enunciado determina que uma reserva pode incluir vários alojamentos,
-        // mas todos têm de pertencer ao mesmo hotel ou aparthotel.
+        // Todos os alojamentos de uma reserva têm de pertencer ao mesmo hotel.
         if (alojamentos.Select(a => a.HotelId).Distinct().Count() != 1)
             return BadRequest(new { mensagem = "Todos os alojamentos de uma reserva têm de pertencer ao mesmo hotel." });
 
@@ -132,21 +125,7 @@ public class ReservasMyHotelsController(AppDbContext db) : ControllerBase
         await db.SaveChangesAsync(cancellationToken);
         await transacao.CommitAsync(cancellationToken);
 
-        return Ok(new
-        {
-            reserva.Id,
-            reserva.Numero,
-            reserva.DataEntrada,
-            reserva.DataSaida,
-            reserva.Estado,
-            reserva.Total,
-            Linhas = reserva.Linhas.Select(l => new
-            {
-                l.NomeAlojamento,
-                l.Quantidade,
-                l.PrecoPorNoite
-            })
-        });
+        return Ok(reserva.ToDto());
     }
 
     [HttpPost("{id:int}/pagamento-simulado")]
@@ -202,8 +181,7 @@ public class ReservasMyHotelsController(AppDbContext db) : ControllerBase
             })
             .ToListAsync(cancellationToken);
 
-        // Cada entrada soma unidades e cada saída liberta-as. As datas de saída
-        // não contam como noites ocupadas, tal como acontece numa reserva de hotel.
+        // A data de saída não conta como noite ocupada.
         var eventos = new SortedDictionary<int, int>();
         foreach (var reservaExistente in reservasSobrepostas)
         {
