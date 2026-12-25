@@ -3,9 +3,9 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.14.37710.0
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProdutosMAUI", "ProdutosMAUI\ProdutosMAUI.csproj", "{22747043-D168-4D1D-9C89-745AC2894CE9}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyHotelsMAUI", "MyHotelsMAUI\MyHotelsMAUI.csproj", "{22747043-D168-4D1D-9C89-745AC2894CE9}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProdutosBlazor", "ProdutosBlazor\ProdutosBlazor.csproj", "{B46FB074-D74F-437B-93A1-B0CA91C88C98}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyHotelsBlazor", "MyHotelsBlazor\MyHotelsBlazor.csproj", "{B46FB074-D74F-437B-93A1-B0CA91C88C98}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RCLAPI", "RCLAPI\RCLAPI.csproj", "{455844E1-CA0C-4686-A4E1-2914DFBCAB9A}"
 EndProject
