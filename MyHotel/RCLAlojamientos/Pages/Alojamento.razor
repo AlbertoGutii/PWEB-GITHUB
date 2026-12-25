@@ -45,7 +45,7 @@
 
                 <div class="alojamento-detalhe-acoes">
                     <strong>@alojamento.PrecoPorNoite.ToString("C", Cultura) <small>/ noite</small></strong>
-                    <FavoritoAlojamento AlojamentoId="alojamento.Id" Nome="alojamento.Nome" />
+                    <FavoritoAlojamento AlojamentoId="alojamento.Id" Nome="@alojamento.Nome" />
                     <a class="btn btn-primary" href="@($"/reservar/{alojamento.Id}")">Reservar</a>
                 </div>
             </div>

@@ -85,7 +85,29 @@
 
     private async Task CriarAsync()
     {
-        if (alojamento is null) return;
+        if (alojamento is null || aEnviar) return;
+
+        if (pedido.DataEntrada.Date < DateTime.Today)
+        {
+            erro = "A data de entrada não pode ser anterior a hoje.";
+            return;
+        }
+        if (pedido.DataSaida.Date <= pedido.DataEntrada.Date)
+        {
+            erro = "A data de saída deve ser posterior à data de entrada.";
+            return;
+        }
+        if ((pedido.DataSaida.Date - pedido.DataEntrada.Date).TotalDays > 60)
+        {
+            erro = "A estadia não pode ultrapassar 60 noites.";
+            return;
+        }
+        if (pedido.Quantidade < 1 || pedido.Quantidade > alojamento.QuantidadeDisponivel)
+        {
+            erro = "A quantidade indicada não está disponível.";
+            return;
+        }
+
         aEnviar = true;
         erro = null;
 
