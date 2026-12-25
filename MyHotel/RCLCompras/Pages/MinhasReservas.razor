@@ -5,9 +5,9 @@
 
 <PageTitle>As minhas reservas | MyHotels</PageTitle>
 
-<div class="myhotels-home">
-    <section class="myhotels-seccao">
-        <span class="myhotels-etiqueta">A sua área pessoal</span>
+<main class="container py-4">
+    <section>
+        <span class="text-uppercase small fw-semibold text-primary">A sua área pessoal</span>
         <h1>As minhas reservas</h1>
         <p>Consulte as suas estadias e acompanhe o estado de cada reserva.</p>
         @if (aCarregar)
@@ -67,7 +67,7 @@
             </div>
         }
     </section>
-</div>
+</main>
 
 @code {
     private List<ReservaMyHotelsDto> reservas = [];
