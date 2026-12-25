@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RESTfulAPI.Data;
+using RESTfulAPI.Mappers;
 
 namespace RESTfulAPI.Controllers;
 
@@ -15,30 +16,26 @@ public class MyHotelsController(AppDbContext db) : ControllerBase
     [HttpGet("hoteis")]
     public async Task<IActionResult> ObterHoteis(CancellationToken cancellationToken)
     {
-        var hoteis = await db.Hoteis
+        var resultados = await db.Hoteis
             .AsNoTracking()
             .Where(h => h.Ativo)
             .OrderBy(h => h.Nome)
             .Select(h => new
             {
-                h.Id,
-                h.Nome,
-                h.Localidade,
-                h.Morada,
-                h.Descricao,
-                Imagem = h.Imagem,
-                TotalAlojamentos = h.Alojamentos.Count(a => a.DisponivelParaReserva && a.Categoria.Ativa)
+                Hotel = h,
+                TotalAlojamentos = h.Alojamentos.Count(a =>
+                    a.DisponivelParaReserva && a.Categoria.Ativa)
             })
             .ToListAsync(cancellationToken);
 
-        return Ok(hoteis);
+        return Ok(resultados.Select(x => x.Hotel.ToDto(x.TotalAlojamentos)));
     }
 
     /// <summary>Lista as categorias ativas que têm alojamentos visíveis para os clientes.</summary>
     [HttpGet("categorias")]
     public async Task<IActionResult> ObterCategorias(CancellationToken cancellationToken)
     {
-        var categorias = await db.CategoriasAlojamento
+        var resultados = await db.CategoriasAlojamento
             .AsNoTracking()
             .Where(c => c.Ativa && c.Alojamentos.Any(a =>
                 a.DisponivelParaReserva && a.Hotel.Ativo))
@@ -46,18 +43,16 @@ public class MyHotelsController(AppDbContext db) : ControllerBase
             .ThenBy(c => c.Nome)
             .Select(c => new
             {
-                c.Id,
-                c.Nome,
-                c.Descricao,
+                Categoria = c,
                 TotalAlojamentos = c.Alojamentos.Count(a =>
                     a.DisponivelParaReserva && a.Hotel.Ativo)
             })
             .ToListAsync(cancellationToken);
 
-        return Ok(categorias);
+        return Ok(resultados.Select(x => x.Categoria.ToDto(x.TotalAlojamentos)));
     }
 
-    /// <summary>Lista alojamentos ativos, com filtros opcionais por hotel e categoria.</summary>
+    /// <summary>Lista alojamentos disponíveis, com filtros opcionais por hotel e categoria.</summary>
     [HttpGet("alojamentos")]
     public async Task<IActionResult> ObterAlojamentos(
         [FromQuery] int? hotelId,
@@ -75,24 +70,13 @@ public class MyHotelsController(AppDbContext db) : ControllerBase
             consulta = consulta.Where(a => a.CategoriaAlojamentoId == categoriaId.Value);
 
         var alojamentos = await consulta
+            .Include(a => a.Hotel)
+            .Include(a => a.Categoria)
             .OrderBy(a => a.Hotel.Nome)
             .ThenBy(a => a.Nome)
-            .Select(a => new
-            {
-                a.Id,
-                a.Nome,
-                a.Descricao,
-                a.PrecoPorNoite,
-                a.Capacidade,
-                a.QuantidadeDisponivel,
-                a.EmDestaque,
-                Imagem = a.Imagem,
-                Hotel = new { a.Hotel.Id, a.Hotel.Nome, a.Hotel.Localidade },
-                Categoria = new { a.Categoria.Id, a.Categoria.Nome }
-            })
             .ToListAsync(cancellationToken);
 
-        return Ok(alojamentos);
+        return Ok(alojamentos.Select(a => a.ToDto()));
     }
 
     /// <summary>Devolve um alojamento disponível pelo respetivo identificador.</summary>
@@ -102,22 +86,11 @@ public class MyHotelsController(AppDbContext db) : ControllerBase
         var alojamento = await db.Alojamentos
             .AsNoTracking()
             .Where(a => a.Id == id && a.DisponivelParaReserva && a.Hotel.Ativo && a.Categoria.Ativa)
-            .Select(a => new
-            {
-                a.Id,
-                a.Nome,
-                a.Descricao,
-                a.PrecoPorNoite,
-                a.Capacidade,
-                a.QuantidadeDisponivel,
-                a.EmDestaque,
-                Imagem = a.Imagem,
-                Hotel = new { a.Hotel.Id, a.Hotel.Nome, a.Hotel.Localidade, a.Hotel.Morada },
-                Categoria = new { a.Categoria.Id, a.Categoria.Nome, a.Categoria.Descricao }
-            })
+            .Include(a => a.Hotel)
+            .Include(a => a.Categoria)
             .SingleOrDefaultAsync(cancellationToken);
 
-        return alojamento is null ? NotFound() : Ok(alojamento);
+        return alojamento is null ? NotFound() : Ok(alojamento.ToDto());
     }
 
     /// <summary>Devolve um alojamento aleatório para a área de destaque da página inicial.</summary>
