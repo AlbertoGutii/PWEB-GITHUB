@@ -1,12 +1,98 @@
 @page "/alojamentos"
 @page "/alojamentos/{CategoriaId:int}"
-@inject NavigationManager Navegacao
+@inject IMyHotelsApi MyHotelsApi
+
+<PageTitle>Alojamentos | MyHotels</PageTitle>
+
+<main class="alojamentos-pagina">
+    <header class="alojamentos-cabecalho">
+        <span class="alojamentos-etiqueta">Descubra a nossa oferta</span>
+        <h1>Alojamentos</h1>
+        <p>Encontre o espaço ideal para a sua próxima estadia.</p>
+    </header>
+
+    @if (aCarregar)
+    {
+        <p>A carregar os alojamentos...</p>
+    }
+    else if (!string.IsNullOrWhiteSpace(erro))
+    {
+        <div class="alert alert-danger" role="alert">@erro</div>
+        <button class="btn btn-outline-primary" @onclick="CarregarAsync">Tentar novamente</button>
+    }
+    else
+    {
+        <section class="alojamentos-filtros" aria-label="Filtros de alojamentos">
+            <div>
+                <label for="pesquisa-alojamento" class="form-label">Pesquisar</label>
+                <input id="pesquisa-alojamento" class="form-control" @bind="pesquisa" @bind:event="oninput" placeholder="Nome, hotel ou localidade..." />
+            </div>
+            <div>
+                <label for="filtro-hotel" class="form-label">Hotel</label>
+                <select id="filtro-hotel" class="form-select" @bind="hotelSelecionado">
+                    <option value="0">Todos os hotéis</option>
+                    @foreach (var hotel in hoteis)
+                    {
+                        <option value="@hotel.Id">@hotel.Nome</option>
+                    }
+                </select>
+            </div>
+            <div class="alojamentos-resultado">@alojamentosFiltrados.Count() alojamento(s)</div>
+        </section>
+
+        @if (alojamentosFiltrados.Any())
+        {
+            <section class="alojamentos-grelha" aria-label="Lista de alojamentos">
+                @foreach (var alojamento in alojamentosFiltrados)
+                {
+                    <CartaoAlojamento Alojamento="alojamento" />
+                }
+            </section>
+        }
+        else
+        {
+            <div class="alert alert-info">Não foram encontrados alojamentos com estes critérios.</div>
+        }
+    }
+</main>
 
 @code {
     [Parameter] public int CategoriaId { get; set; }
 
-    protected override void OnParametersSet()
+    private List<AlojamentoMyHotelsDto> alojamentos = [];
+    private List<HotelMyHotelsDto> hoteis = [];
+    private string pesquisa = "";
+    private int hotelSelecionado;
+    private string? erro;
+    private bool aCarregar = true;
+
+    private IEnumerable<AlojamentoMyHotelsDto> alojamentosFiltrados =>
+        alojamentos.Where(a =>
+            (hotelSelecionado == 0 || a.Hotel.Id == hotelSelecionado) &&
+            (string.IsNullOrWhiteSpace(pesquisa) ||
+             a.Nome.Contains(pesquisa, StringComparison.OrdinalIgnoreCase) ||
+             a.Hotel.Nome.Contains(pesquisa, StringComparison.OrdinalIgnoreCase) ||
+             a.Hotel.Localidade.Contains(pesquisa, StringComparison.OrdinalIgnoreCase)));
+
+    protected override Task OnParametersSetAsync() => CarregarAsync();
+
+    private async Task CarregarAsync()
     {
-        Navegacao.NavigateTo("/#alojamentos", replace: true);
+        aCarregar = true;
+        erro = null;
+        var pedidoAlojamentos = MyHotelsApi.ObterAlojamentosAsync(categoriaId: CategoriaId > 0 ? CategoriaId : null);
+        var pedidoHoteis = MyHotelsApi.ObterHoteisAsync();
+        await Task.WhenAll(pedidoAlojamentos, pedidoHoteis);
+
+        if (!pedidoAlojamentos.Result.Sucesso)
+        {
+            erro = pedidoAlojamentos.Result.Mensagem;
+            alojamentos = [];
+        }
+        else
+            alojamentos = pedidoAlojamentos.Result.Dados ?? [];
+
+        hoteis = pedidoHoteis.Result.Sucesso ? pedidoHoteis.Result.Dados ?? [] : [];
+        aCarregar = false;
     }
 }
