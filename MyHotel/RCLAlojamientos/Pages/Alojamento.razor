@@ -1,0 +1,11 @@
+@page "/alojamento/{Id:int}"
+@inject NavigationManager Navegacao
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Navegacao.NavigateTo("/#alojamentos", replace: true);
+    }
+}
