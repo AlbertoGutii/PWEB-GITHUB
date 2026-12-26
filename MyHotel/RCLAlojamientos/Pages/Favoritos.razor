@@ -1,6 +1,6 @@
 @page "/favoritos"
 @implements IDisposable
-@inject IFavoritosAlojamentosEstado Favoritos
+@inject IFavoritosAlojamentosEstado EstadoFavoritos
 
 <PageTitle>Os meus favoritos | MyHotels</PageTitle>
 <main class="alojamentos-pagina">
@@ -31,19 +31,19 @@
 
     protected override async Task OnInitializedAsync()
     {
-        Favoritos.Mudou += Atualizar;
+        EstadoFavoritos.Mudou += Atualizar;
         await CarregarAsync();
     }
 
     private async Task CarregarAsync()
     {
         aCarregar = true;
-        var resposta = await Favoritos.ObterAlojamentosAsync();
+        var resposta = await EstadoFavoritos.ObterAlojamentosAsync();
         if (resposta.Sucesso) { favoritos = resposta.Dados ?? []; erro = null; }
         else erro = resposta.Mensagem;
         aCarregar = false;
     }
 
     private void Atualizar() => _ = InvokeAsync(CarregarAsync);
-    public void Dispose() => Favoritos.Mudou -= Atualizar;
+    public void Dispose() => EstadoFavoritos.Mudou -= Atualizar;
 }
