@@ -1,19 +1,45 @@
 @page "/clientes"
 @attribute [Authorize(Roles = "Admin,Gestor")]
-@using Microsoft.EntityFrameworkCore
-@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
 
 <PageTitle>Clientes | MyHotels</PageTitle>
+
 <div class="container py-4">
     <h1>Clientes</h1>
     <p class="text-muted">Contas de clientes registadas na plataforma.</p>
-    @if (clientes is null) { <p>A carregar os clientes...</p> }
-    else if (clientes.Count == 0) { <div class="alert alert-info">Ainda não existem clientes registados.</div> }
+
+    @if (sucesso is not null)
+    {
+        <div class="alert alert-success" role="status">@sucesso</div>
+    }
+    @if (erro is not null)
+    {
+        <div class="alert alert-danger" role="alert">@erro</div>
+    }
+
+    @if (clientes is null)
+    {
+        <p>A carregar os clientes...</p>
+    }
+    else if (clientes.Count == 0)
+    {
+        <div class="alert alert-info">Ainda não existem clientes registados.</div>
+    }
     else
     {
         <div class="table-responsive">
             <table class="table table-striped align-middle">
-                <thead><tr><th>Nome</th><th>Email</th><th>Telemóvel</th><th>Estado da conta</th><th>Registo</th></tr></thead>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Email</th>
+                        <th>Telemóvel</th>
+                        <th>Estado da conta</th>
+                        <th>Registo</th>
+                        <th class="text-end">Ações</th>
+                    </tr>
+                </thead>
                 <tbody>
                     @foreach (var cliente in clientes)
                     {
@@ -21,8 +47,27 @@
                             <td>@cliente.Nome @cliente.Apelido</td>
                             <td>@cliente.Email</td>
                             <td>@cliente.Telemovel</td>
-                            <td>@cliente.Estado</td>
-                            <td>@cliente.DataRegisto.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                @if (cliente.Estado == EstadoUtilizador.Activo)
+                                {
+                                    <span class="badge text-bg-success">Ativo</span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-warning">Pendente</span>
+                                }
+                            </td>
+                            <td>@cliente.DataRegisto.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                            <td class="text-end">
+                                @if (cliente.Estado == EstadoUtilizador.Pendente)
+                                {
+                                    <button class="btn btn-sm btn-success"
+                                            disabled="@aProcessar.Contains(cliente.Id)"
+                                            @onclick="() => AprovarAsync(cliente)">
+                                        @(aProcessar.Contains(cliente.Id) ? "A aprovar..." : "Aprovar")
+                                    </button>
+                                }
+                            </td>
                         </tr>
                     }
                 </tbody>
@@ -30,18 +75,26 @@
         </div>
     }
 </div>
+
 @code {
-    // Dados simples apresentados na tabela de clientes.
     private List<ClienteLinha>? clientes;
-    protected override async Task OnInitializedAsync()
+    private readonly HashSet<string> aProcessar = [];
+    private string? sucesso;
+    private string? erro;
+
+    protected override Task OnInitializedAsync() => CarregarAsync();
+
+    private async Task CarregarAsync()
     {
-        await using var db = await DbFactory.CreateDbContextAsync();
-        clientes = await db.Users
-            .Where(u => db.UserRoles.Any(ur => ur.UserId == u.Id
-                && db.Roles.Any(role => role.Id == ur.RoleId && role.Name == "Cliente")))
-            .OrderBy(u => u.Nome)
+        // Os clientes são as contas que têm o role Cliente na base de dados partilhada com a API.
+        var utilizadores = await UserManager.GetUsersInRoleAsync("Cliente");
+
+        clientes = utilizadores
+            .OrderBy(u => u.Estado == EstadoUtilizador.Activo)
+            .ThenBy(u => u.Nome)
             .Select(u => new ClienteLinha
             {
+                Id = u.Id,
                 Nome = u.Nome,
                 Apelido = u.Apelido,
                 Email = u.Email,
@@ -49,11 +102,58 @@
                 Estado = u.Estado,
                 DataRegisto = u.DataRegisto
             })
-            .ToListAsync();
+            .ToList();
     }
 
-    private class ClienteLinha
+    private async Task AprovarAsync(ClienteLinha cliente)
     {
+        if (aProcessar.Contains(cliente.Id))
+            return;
+
+        aProcessar.Add(cliente.Id);
+        erro = null;
+        sucesso = null;
+
+        try
+        {
+            var utilizador = await UserManager.FindByIdAsync(cliente.Id);
+            if (utilizador is null)
+            {
+                erro = "A conta já não existe. Atualize a lista de clientes.";
+                return;
+            }
+
+            if (!await UserManager.IsInRoleAsync(utilizador, "Cliente"))
+            {
+                erro = "Esta conta já não tem o perfil de cliente.";
+                return;
+            }
+
+            if (utilizador.Estado == EstadoUtilizador.Activo)
+            {
+                sucesso = $"{utilizador.Nome} {utilizador.Apelido} já estava ativo.";
+                return;
+            }
+
+            utilizador.Estado = EstadoUtilizador.Activo;
+            var resultado = await UserManager.UpdateAsync(utilizador);
+
+            if (resultado.Succeeded)
+                sucesso = $"A conta de {utilizador.Nome} {utilizador.Apelido} foi aprovada. Já pode iniciar sessão na aplicação MyHotels.";
+            else
+                erro = "Não foi possível aprovar a conta: " +
+                    string.Join(" ", resultado.Errors.Select(e => e.Description));
+        }
+        finally
+        {
+            aProcessar.Remove(cliente.Id);
+            await CarregarAsync();
+        }
+    }
+
+    private sealed class ClienteLinha
+    {
+        public string Id { get; set; } = "";
         public string? Nome { get; set; }
         public string? Apelido { get; set; }
         public string? Email { get; set; }

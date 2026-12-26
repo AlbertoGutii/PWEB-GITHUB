@@ -102,12 +102,13 @@ button.topbar-botao {
 
 .topbar-entrar {
     border: 2px solid #fff;
-    color: #fff;
+    color: #174e4b !important;
+    background-color: #fff;
 }
 
     .topbar-entrar:hover {
-        background-color: #fff;
-        color: var(--cor-primaria);
+        background-color: #f3fbfc;
+        color: #0b5566 !important;
     }
 
 .topbar-registar {
