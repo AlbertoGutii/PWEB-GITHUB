@@ -9,7 +9,10 @@ public class AlojamentoMyHotelsDto
     public int Capacidade { get; set; }
     public int QuantidadeDisponivel { get; set; }
     public bool EmDestaque { get; set; }
-    public string? UrlImagem { get; set; }
+
+    // A API envia os bytes em Base64 no JSON; o System.Text.Json converte-os para byte[].
+    public byte[]? Imagem { get; set; }
+
     public HotelResumoDto Hotel { get; set; } = new();
     public CategoriaAlojamentoResumoDto Categoria { get; set; } = new();
 }

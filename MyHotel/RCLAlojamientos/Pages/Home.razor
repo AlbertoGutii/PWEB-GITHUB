@@ -57,14 +57,7 @@
                     {
                         <article class="myhotels-cartao">
                             <div class="myhotels-imagem">
-                                @if (!string.IsNullOrWhiteSpace(hotel.UrlImagem))
-                                {
-                                    <img src="@hotel.UrlImagem" alt="@hotel.Nome" />
-                                }
-                                else
-                                {
-                                    <span>MYHOTELS</span>
-                                }
+                                <ImagemMyHotels Imagem="hotel.Imagem" Alt="@hotel.Nome" />
                             </div>
                             <div class="myhotels-cartao-corpo">
                                 <p class="myhotels-local">@hotel.Localidade</p>

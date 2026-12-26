@@ -1,13 +1,6 @@
 <article class="alojamento-cartao">
     <a class="alojamento-cartao-imagem" href="@($"/alojamento/{Alojamento.Id}")">
-        @if (!string.IsNullOrWhiteSpace(Alojamento.UrlImagem))
-        {
-            <img src="@Alojamento.UrlImagem" alt="@Alojamento.Nome" />
-        }
-        else
-        {
-            <span>MYHOTELS</span>
-        }
+        <ImagemMyHotels Imagem="Alojamento.Imagem" Alt="@Alojamento.Nome" />
     </a>
     <div class="alojamento-cartao-corpo">
         <p class="alojamento-cartao-local">@Alojamento.Hotel.Nome · @Alojamento.Hotel.Localidade</p>

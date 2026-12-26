@@ -1,6 +1,7 @@
 ﻿using GestaoMyHotel.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Hosting;
 
 namespace GestaoMyHotel.Data;
 
@@ -76,10 +77,17 @@ public static class Inicializacao
 
     // Dados iniciais de demonstração para a plataforma MyHotels.
     // Só são inseridos quando ainda não existem hotéis.
-    public static async Task CriaDadosExemplo(ApplicationDbContext context)
+    public static async Task CriaDadosExemplo(ApplicationDbContext context, IWebHostEnvironment environment)
     {
+        // Se os dados de demonstração já existem, completa apenas as imagens em falta.
+        // Nunca substitui uma fotografia que tenha sido carregada posteriormente pela gestão.
         if (await context.Hoteis.AnyAsync())
+        {
+            await CompletaImagensDadosExemplo(context, environment);
             return;
+        }
+
+        var pastaImagens = Path.Combine(environment.ContentRootPath, "wwwroot", "img", "seed");
 
         var categoriaHotel = new CategoriaAlojamento { Nome = "Quartos", Descricao = "Quartos confortáveis para estadias curtas.", Ordem = 1 };
         var categoriaSuite = new CategoriaAlojamento { Nome = "Suites", Descricao = "Alojamentos espaçosos com comodidades adicionais.", Ordem = 2 };
@@ -91,6 +99,8 @@ public static class Inicializacao
             Localidade = "Coimbra",
             Morada = "Largo das Ameias, Coimbra",
             Descricao = "Uma estadia acolhedora no centro histórico de Coimbra.",
+            UrlImagem = "mondego.jpg",
+            Imagem = await LerImagemAsync(pastaImagens, "mondego.jpg"),
             Ativo = true
         };
         var hotelPorto = new Hotel
@@ -99,6 +109,8 @@ public static class Inicializacao
             Localidade = "Porto",
             Morada = "Cais da Ribeira, Porto",
             Descricao = "Desfrute da cidade junto ao rio Douro.",
+            UrlImagem = "porto-riverside-hotel.jpg",
+            Imagem = await LerImagemAsync(pastaImagens, "porto-riverside-hotel.jpg"),
             Ativo = true
         };
         var hotelLisboa = new Hotel
@@ -107,6 +119,8 @@ public static class Inicializacao
             Localidade = "Lisboa",
             Morada = "Avenida da Liberdade, Lisboa",
             Descricao = "Conforto e tranquilidade no coração de Lisboa.",
+            UrlImagem = "lisboa-garden-stay.jpg",
+            Imagem = await LerImagemAsync(pastaImagens, "lisboa-garden-stay.jpg"),
             Ativo = true
         };
 
@@ -117,6 +131,8 @@ public static class Inicializacao
             new Alojamento
             {
                 Nome = "Quarto Duplo Mondego",
+                UrlImagem = "quarto-duplo-mon.jpg",
+                Imagem = await LerImagemAsync(pastaImagens, "quarto-duplo-mon.jpg"),
                 Descricao = "Quarto duplo luminoso, com casa de banho privativa e pequeno-almoço opcional.",
                 PrecoPorNoite = 89m, Capacidade = 2, QuantidadeDisponivel = 8,
                 DisponivelParaReserva = true, EmDestaque = true,
@@ -125,6 +141,8 @@ public static class Inicializacao
             new Alojamento
             {
                 Nome = "Suite Universitária",
+                UrlImagem = "suite-universitaria.jpg",
+                Imagem = await LerImagemAsync(pastaImagens, "suite-universitaria.jpg"),
                 Descricao = "Suite ampla, ideal para uma escapadinha a dois.",
                 PrecoPorNoite = 124m, Capacidade = 2, QuantidadeDisponivel = 3,
                 DisponivelParaReserva = true, EmDestaque = true,
@@ -133,6 +151,8 @@ public static class Inicializacao
             new Alojamento
             {
                 Nome = "Quarto Ribeira",
+                UrlImagem = "quarto-ribeira.jpg",
+                Imagem = await LerImagemAsync(pastaImagens, "quarto-ribeira.jpg"),
                 Descricao = "Quarto confortável com vista para a zona histórica da Ribeira.",
                 PrecoPorNoite = 109m, Capacidade = 2, QuantidadeDisponivel = 5,
                 DisponivelParaReserva = true, EmDestaque = true,
@@ -141,6 +161,8 @@ public static class Inicializacao
             new Alojamento
             {
                 Nome = "Suite Douro",
+                UrlImagem = "suite-douro.jpg",
+                Imagem = await LerImagemAsync(pastaImagens, "suite-douro.jpg"),
                 Descricao = "Suite com área de estar e vista sobre o rio.",
                 PrecoPorNoite = 159m, Capacidade = 3, QuantidadeDisponivel = 2,
                 DisponivelParaReserva = true, EmDestaque = false,
@@ -149,6 +171,8 @@ public static class Inicializacao
             new Alojamento
             {
                 Nome = "Apartamento Baixa",
+                UrlImagem = "apart-baixa.jpg",
+                Imagem = await LerImagemAsync(pastaImagens, "apart-baixa.jpg"),
                 Descricao = "Apartamento equipado, próximo dos principais pontos de interesse.",
                 PrecoPorNoite = 139m, Capacidade = 4, QuantidadeDisponivel = 4,
                 DisponivelParaReserva = true, EmDestaque = true,
@@ -157,6 +181,8 @@ public static class Inicializacao
             new Alojamento
             {
                 Nome = "Quarto Jardim",
+                UrlImagem = "quarto-jardim.jpg",
+                Imagem = await LerImagemAsync(pastaImagens, "quarto-jardim.jpg"),
                 Descricao = "Quarto tranquilo com acesso a um jardim interior.",
                 PrecoPorNoite = 95m, Capacidade = 2, QuantidadeDisponivel = 6,
                 DisponivelParaReserva = true, EmDestaque = false,
@@ -165,5 +191,56 @@ public static class Inicializacao
         );
 
         await context.SaveChangesAsync();
+    }
+
+    private static async Task CompletaImagensDadosExemplo(
+        ApplicationDbContext context, IWebHostEnvironment environment)
+    {
+        var pastaImagens = Path.Combine(environment.ContentRootPath, "wwwroot", "img", "seed");
+        var hoteis = new Dictionary<string, string>
+        {
+            ["Hotel Mondego"] = "mondego.jpg",
+            ["Porto Riverside Hotel"] = "porto-riverside-hotel.jpg",
+            ["Lisboa Garden Stay"] = "lisboa-garden-stay.jpg"
+        };
+        var alojamentos = new Dictionary<string, string>
+        {
+            ["Quarto Duplo Mondego"] = "quarto-duplo-mon.jpg",
+            ["Suite Universitária"] = "suite-universitaria.jpg",
+            ["Quarto Ribeira"] = "quarto-ribeira.jpg",
+            ["Suite Douro"] = "suite-douro.jpg",
+            ["Apartamento Baixa"] = "apart-baixa.jpg",
+            ["Quarto Jardim"] = "quarto-jardim.jpg"
+        };
+
+        foreach (var hotel in await context.Hoteis.ToListAsync())
+        {
+            if (hoteis.TryGetValue(hotel.Nome, out var ficheiro) && hotel.Imagem is null)
+            {
+                hotel.Imagem = await LerImagemAsync(pastaImagens, ficheiro);
+                hotel.UrlImagem ??= ficheiro;
+            }
+        }
+
+        foreach (var alojamento in await context.Alojamentos.ToListAsync())
+        {
+            if (alojamentos.TryGetValue(alojamento.Nome, out var ficheiro) && alojamento.Imagem is null)
+            {
+                alojamento.Imagem = await LerImagemAsync(pastaImagens, ficheiro);
+                alojamento.UrlImagem ??= ficheiro;
+            }
+        }
+
+        await context.SaveChangesAsync();
+    }
+
+    private static async Task<byte[]> LerImagemAsync(string pasta, string ficheiro)
+    {
+        var caminho = Path.Combine(pasta, ficheiro);
+        if (!File.Exists(caminho))
+            throw new FileNotFoundException(
+                $"A imagem de demonstração '{ficheiro}' não foi encontrada em '{pasta}'.", caminho);
+
+        return await File.ReadAllBytesAsync(caminho);
     }
 }

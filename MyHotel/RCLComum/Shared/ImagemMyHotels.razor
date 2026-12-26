@@ -1,0 +1,27 @@
+@* Converte os bytes recebidos da API num data URI que o browser consegue apresentar. *@
+<img class="@Classe" src="@fonte" alt="@Alt" loading="lazy" />
+
+@code {
+    [Parameter] public byte[]? Imagem { get; set; }
+    [Parameter] public string Alt { get; set; } = "";
+    [Parameter] public string? Classe { get; set; }
+    [Parameter] public string PorOmissao { get; set; } = Recursos.SemImagem;
+
+    private string fonte = Recursos.SemImagem;
+
+    protected override void OnParametersSet()
+    {
+        fonte = Imagem is { Length: > 0 }
+            ? $"data:{TipoDaImagem(Imagem)};base64,{Convert.ToBase64String(Imagem)}"
+            : PorOmissao;
+    }
+
+    private static string TipoDaImagem(byte[] bytes) => bytes switch
+    {
+        [0x89, 0x50, ..] => "image/png",
+        [0xFF, 0xD8, ..] => "image/jpeg",
+        [0x47, 0x49, 0x46, ..] => "image/gif",
+        [0x52, 0x49, 0x46, 0x46, ..] => "image/webp",
+        _ => "application/octet-stream"
+    };
+}

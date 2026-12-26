@@ -19,14 +19,7 @@
     {
         <article class="alojamento-detalhe">
             <div class="alojamento-detalhe-imagem">
-                @if (!string.IsNullOrWhiteSpace(alojamento.UrlImagem))
-                {
-                    <img src="@alojamento.UrlImagem" alt="@alojamento.Nome" />
-                }
-                else
-                {
-                    <span>MYHOTELS</span>
-                }
+                <ImagemMyHotels Imagem="alojamento.Imagem" Alt="@alojamento.Nome" />
             </div>
             <div class="alojamento-detalhe-conteudo">
                 <p class="alojamento-detalhe-local">@alojamento.Hotel.Nome · @alojamento.Hotel.Localidade</p>

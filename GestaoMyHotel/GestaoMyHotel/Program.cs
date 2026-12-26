@@ -59,7 +59,7 @@ using (var scope = app.Services.CreateScope())
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
 
         await Inicializacao.CriaDadosIniciais(userManager, roleManager);
-        await Inicializacao.CriaDadosExemplo(context);
+        await Inicializacao.CriaDadosExemplo(context, app.Environment);
     }
     catch (Exception)
     {
