@@ -8,6 +8,10 @@
         <span class="alojamentos-etiqueta">A sua seleção</span>
         <h1>Os meus favoritos</h1>
         <p>Os alojamentos que guardou na sua conta ou neste dispositivo.</p>
+        @if (!aCarregar && string.IsNullOrWhiteSpace(erro))
+        {
+            <span class="favoritos-contador">@favoritos.Count alojamento(s) guardado(s)</span>
+        }
     </header>
     @if (aCarregar) { <p>A carregar os favoritos...</p> }
     else if (!string.IsNullOrWhiteSpace(erro)) { <div class="alert alert-danger">@erro</div> }

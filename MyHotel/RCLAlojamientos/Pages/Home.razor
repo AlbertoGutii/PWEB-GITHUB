@@ -55,7 +55,7 @@
                 <div class="myhotels-grelha">
                     @foreach (var hotel in hoteis)
                     {
-                        <article class="myhotels-cartao">
+                        <a class="myhotels-cartao myhotels-cartao-link" href="@($"/hoteis/{hotel.Id}")" aria-label="@($"Ver alojamentos de {hotel.Nome}")">
                             <div class="myhotels-imagem">
                                 <ImagemMyHotels Imagem="hotel.Imagem" Alt="@hotel.Nome" />
                             </div>
@@ -65,7 +65,7 @@
                                 <p>@hotel.Descricao</p>
                                 <span>@hotel.TotalAlojamentos alojamento(s)</span>
                             </div>
-                        </article>
+                        </a>
                     }
                 </div>
             }

@@ -1,5 +1,6 @@
 @page "/alojamentos"
 @page "/alojamentos/{CategoriaId:int}"
+@page "/hoteis/{HotelId:int}"
 @inject IMyHotelsApi MyHotelsApi
 
 <PageTitle>Alojamentos | MyHotels</PageTitle>
@@ -7,8 +8,8 @@
 <main class="alojamentos-pagina">
     <header class="alojamentos-cabecalho">
         <span class="alojamentos-etiqueta">Descubra a nossa oferta</span>
-        <h1>Alojamentos</h1>
-        <p>Encontre o espaço ideal para a sua próxima estadia.</p>
+        <h1>@TituloPagina</h1>
+        <p>@DescricaoPagina</p>
     </header>
 
     @if (aCarregar)
@@ -63,6 +64,9 @@
     private List<HotelMyHotelsDto> hoteis = [];
     private string pesquisa = "";
     private int hotelSelecionado;
+    [Parameter] public int HotelId { get; set; }
+    private string TituloPagina => HotelId > 0 ? hoteis.FirstOrDefault(h => h.Id == HotelId)?.Nome ?? "Alojamentos do hotel" : "Alojamentos";
+    private string DescricaoPagina => HotelId > 0 ? "Consulte os alojamentos disponíveis neste hotel e escolha a sua estadia." : "Encontre o espaço ideal para a sua próxima estadia.";
     private string? erro;
     private bool aCarregar = true;
 
@@ -80,7 +84,7 @@
     {
         aCarregar = true;
         erro = null;
-        var pedidoAlojamentos = MyHotelsApi.ObterAlojamentosAsync(categoriaId: CategoriaId > 0 ? CategoriaId : null);
+        var pedidoAlojamentos = MyHotelsApi.ObterAlojamentosAsync(hotelId: HotelId > 0 ? HotelId : null, categoriaId: CategoriaId > 0 ? CategoriaId : null);
         var pedidoHoteis = MyHotelsApi.ObterHoteisAsync();
         await Task.WhenAll(pedidoAlojamentos, pedidoHoteis);
 
@@ -93,6 +97,7 @@
             alojamentos = pedidoAlojamentos.Result.Dados ?? [];
 
         hoteis = pedidoHoteis.Result.Sucesso ? pedidoHoteis.Result.Dados ?? [] : [];
+        hotelSelecionado = HotelId;
         aCarregar = false;
     }
 }

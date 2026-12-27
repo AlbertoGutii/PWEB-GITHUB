@@ -7,12 +7,18 @@
     <span aria-hidden="true">@(eFavorito ? "♥" : "♡")</span>
     <span>@(eFavorito ? "Guardado" : "Favorito")</span>
 </button>
+@if (!string.IsNullOrWhiteSpace(mensagem))
+{
+    <span class="small @(adicionado ? "text-success" : "text-secondary")" role="status" aria-live="polite">@mensagem</span>
+}
 
 @code {
     [Parameter, EditorRequired] public int AlojamentoId { get; set; }
     [Parameter] public string Nome { get; set; } = "Alojamento";
     private bool eFavorito;
     private bool aProcessar;
+    private bool adicionado;
+    private string? mensagem;
 
     protected override async Task OnInitializedAsync()
     {
@@ -31,8 +37,15 @@
     {
         if (aProcessar) return;
         aProcessar = true;
+        mensagem = null;
         var resposta = await Favoritos.AlternarAsync(AlojamentoId);
-        if (resposta.Sucesso) eFavorito = resposta.Dados;
+        if (resposta.Sucesso)
+        {
+            eFavorito = resposta.Dados;
+            adicionado = eFavorito;
+            mensagem = eFavorito ? $"'{Nome}' foi adicionado aos favoritos." : $"'{Nome}' foi removido dos favoritos.";
+        }
+        else mensagem = resposta.Mensagem ?? "Não foi possível atualizar os favoritos.";
         aProcessar = false;
     }
 

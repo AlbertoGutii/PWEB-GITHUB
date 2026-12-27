@@ -56,8 +56,8 @@
                                 @if (reserva.Estado == "AguardaPagamento")
                                 {
                                     <button class="btn btn-primary" disabled="@aPagar.Contains(reserva.Id)"
-                                            @onclick="() => PagarAsync(reserva.Id)">
-                                        @(aPagar.Contains(reserva.Id) ? "A confirmar..." : "Simular pagamento")
+                                            @onclick="() => AbrirConfirmacao(reserva)">
+                                        Simular pagamento
                                     </button>
                                 }
                             </div>
@@ -69,9 +69,47 @@
     </section>
 </main>
 
+@if (reservaSelecionada is not null)
+{
+    <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="confirmar-pagamento-titulo">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="confirmar-pagamento-titulo">Confirmar os dados da reserva</h2>
+                    <button type="button" class="btn-close" aria-label="Fechar" @onclick="FecharConfirmacao" disabled="@aPagar.Contains(reservaSelecionada.Id)"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Antes de simular o pagamento, confirme que as datas e os alojamentos estão corretos.</p>
+                    <dl class="row mb-0">
+                        <dt class="col-5">Entrada</dt>
+                        <dd class="col-7">@reservaSelecionada.DataEntrada.ToString("dd/MM/yyyy")</dd>
+                        <dt class="col-5">Saída</dt>
+                        <dd class="col-7">@reservaSelecionada.DataSaida.ToString("dd/MM/yyyy")</dd>
+                        <dt class="col-5">Alojamentos</dt>
+                        <dd class="col-7">@string.Join(", ", reservaSelecionada.Linhas.Select(l => $"{l.Quantidade} × {l.NomeAlojamento}"))</dd>
+                        <dt class="col-5">Total</dt>
+                        <dd class="col-7 fw-bold">@Formatos.Euros(reservaSelecionada.Total)</dd>
+                    </dl>
+                    <div class="alert alert-warning mt-3 mb-0">
+                        O pagamento é simulado e, depois de concluído, a reserva ficará marcada como paga.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-secondary" @onclick="FecharConfirmacao" disabled="@aPagar.Contains(reservaSelecionada.Id)">Voltar</button>
+                    <button class="btn btn-primary" @onclick="() => PagarAsync(reservaSelecionada.Id)" disabled="@aPagar.Contains(reservaSelecionada.Id)">
+                        @(aPagar.Contains(reservaSelecionada.Id) ? "A confirmar..." : "Confirmar e simular pagamento")
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+}
+
 @code {
     private List<ReservaMyHotelsDto> reservas = [];
     private readonly HashSet<int> aPagar = [];
+    private ReservaMyHotelsDto? reservaSelecionada;
     private string? erro;
     private bool aCarregar = true;
 
@@ -87,6 +125,13 @@
         aCarregar = false;
     }
 
+    private void AbrirConfirmacao(ReservaMyHotelsDto reserva) => reservaSelecionada = reserva;
+    private void FecharConfirmacao()
+    {
+        if (reservaSelecionada is not null && !aPagar.Contains(reservaSelecionada.Id))
+            reservaSelecionada = null;
+    }
+
     private async Task PagarAsync(int id)
     {
         if (!aPagar.Add(id)) return;
@@ -95,6 +140,7 @@
         if (!resultado.Sucesso) erro = resultado.Mensagem;
         else
         {
+            reservaSelecionada = null;
             Notificacoes.Sucesso(resultado.Dados?.Mensagem ?? "Pagamento simulado com sucesso.");
             await CarregarAsync();
         }
