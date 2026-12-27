@@ -8,7 +8,7 @@ public class ResultadoApi
 {
     public bool Sucesso { get; init; }
 
-    // O código do erro: o da API ("PRODUTO_NAO_ENCONTRADO", ...) ou um nosso ("SEM_LIGACAO", ...).
+    // O código do erro: o da API (por exemplo, "ALOJAMENTO_NAO_ENCONTRADO") ou um nosso ("SEM_LIGACAO", ...).
     // A página pode decidir pelo código (por exemplo, NAO_AUTENTICADO → ir para o login).
     public string? Codigo { get; init; }
 

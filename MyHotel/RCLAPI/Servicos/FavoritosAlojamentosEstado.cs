@@ -29,6 +29,7 @@ public sealed class FavoritosAlojamentosEstado : IFavoritosAlojamentosEstado, ID
 
     public Task CarregarAsync() => carregamento ??= LerAsync();
 
+    // Escolhe a origem dos favoritos: armazenamento local para visitantes ou API para clientes autenticados.
     private async Task LerAsync()
     {
         naConta = await sessao.ObterTokenAsync() is not null;
@@ -51,6 +52,7 @@ public sealed class FavoritosAlojamentosEstado : IFavoritosAlojamentosEstado, ID
 
     public bool EFavorito(int id) => ids.Contains(id);
 
+    // Adiciona ou remove um favorito na origem adequada e notifica os componentes interessados.
     public async Task<ResultadoApi<bool>> AlternarAsync(int id)
     {
         await CarregarAsync();
@@ -72,6 +74,7 @@ public sealed class FavoritosAlojamentosEstado : IFavoritosAlojamentosEstado, ID
         return ResultadoApi<bool>.Ok(ids.Contains(id));
     }
 
+    // Resolve os identificadores guardados para os dados completos apresentados na página de favoritos.
     public async Task<ResultadoApi<List<AlojamentoMyHotelsDto>>> ObterAlojamentosAsync()
     {
         await CarregarAsync();

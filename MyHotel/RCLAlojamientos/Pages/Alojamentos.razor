@@ -70,6 +70,7 @@
     private string? erro;
     private bool aCarregar = true;
 
+    // Aplica os filtros locais sem voltar a pedir dados à API a cada tecla.
     private IEnumerable<AlojamentoMyHotelsDto> alojamentosFiltrados =>
         alojamentos.Where(a =>
             (hotelSelecionado == 0 || a.Hotel.Id == hotelSelecionado) &&
@@ -80,6 +81,7 @@
 
     protected override Task OnParametersSetAsync() => CarregarAsync();
 
+    // Carrega em paralelo o catálogo e os hotéis, aplicando os filtros da rota atual.
     private async Task CarregarAsync()
     {
         aCarregar = true;

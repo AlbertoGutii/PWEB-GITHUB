@@ -33,12 +33,14 @@
     private string? erro;
     private bool aCarregar = true;
 
+    // Subscreve as alterações de favoritos para manter a página sincronizada com os cartões.
     protected override async Task OnInitializedAsync()
     {
         EstadoFavoritos.Mudou += Atualizar;
         await CarregarAsync();
     }
 
+    // Recupera os alojamentos guardados e apresenta erros de sincronização ao cliente.
     private async Task CarregarAsync()
     {
         aCarregar = true;
@@ -48,6 +50,7 @@
         aCarregar = false;
     }
 
+    // Atualiza a lista quando o serviço de favoritos comunica uma alteração.
     private void Atualizar() => _ = InvokeAsync(CarregarAsync);
     public void Dispose() => EstadoFavoritos.Mudou -= Atualizar;
 }

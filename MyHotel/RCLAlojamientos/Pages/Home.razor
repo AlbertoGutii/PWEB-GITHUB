@@ -106,6 +106,7 @@
 
     protected override Task OnInitializedAsync() => CarregarAsync();
 
+    // Obtém hotéis, alojamentos e o destaque em paralelo para compor a página inicial.
     private async Task CarregarAsync()
     {
         aCarregar = true;

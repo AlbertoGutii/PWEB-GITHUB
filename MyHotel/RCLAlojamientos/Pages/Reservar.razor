@@ -66,6 +66,7 @@
     private bool aCarregar = true;
     private bool aEnviar;
 
+    // Carrega o alojamento escolhido e os restantes tipos do mesmo hotel para permitir uma reserva conjunta.
     protected override async Task OnParametersSetAsync()
     {
         aCarregar = true; erro = null;
@@ -86,6 +87,7 @@
         aCarregar = false;
     }
 
+    // Mantém a lista de tipos selecionados e inicia cada nova seleção com uma unidade.
     private void AlterarSelecao(int id, bool ativo)
     {
         if (!ativo) { quantidades.Remove(id); return; }
@@ -93,12 +95,14 @@
         if (item is not null && item.QuantidadeDisponivel > 0) quantidades[id] = 1;
     }
 
+    // Atualiza a quantidade apenas quando o valor introduzido é um número válido.
     private void AlterarQuantidade(int id, string? valor)
     {
         if (quantidades.ContainsKey(id) && int.TryParse(valor, out var quantidade))
             quantidades[id] = quantidade;
     }
 
+    // Valida datas e quantidades antes de enviar à API as linhas da reserva.
     private async Task CriarAsync()
     {
         if (alojamentoInicial is null || aEnviar) return;
