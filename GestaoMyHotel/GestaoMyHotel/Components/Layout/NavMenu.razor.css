@@ -21,13 +21,13 @@
 /* Faixa do nome da loja, no topo do menu: azul-escuro. */
 .top-row {
     height: 3.5rem;
-    background-color: darkblue;
+    background-color: #102e2d;
     text-align: center;
 }
 
 /* O nome da loja (AppConfig.tituloHomePage): dourado. Substitui o .navbar-brand do template. */
 .logo-span {
-    color: #D5B403;
+    color: #e6bd78;
     font-size: 30px;
     text-decoration: none;
     vertical-align: middle;
@@ -124,18 +124,18 @@
 
     /* A entrada da página atual fica realçada (o NavLink põe-lhe a classe active). */
     .nav-item ::deep a.active {
-        background-color: rgba(255,255,255,0.37);
+        background-color: rgba(230,189,120,.2);
         color: white;
     }
 
     .nav-item ::deep .nav-link:hover {
-        background-color: rgba(255,255,255,0.1);
+        background-color: rgba(255,255,255,.08);
         color: white;
     }
 
 .nav-scrollable {
     display: none;
-    background-color: blue;
+    background-color: #173b3a;
 }
 
 .navbar-toggler:checked ~ .nav-scrollable {

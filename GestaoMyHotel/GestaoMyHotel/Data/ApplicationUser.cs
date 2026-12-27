@@ -12,6 +12,7 @@ public static class EstadoUtilizador
 {
     public const string Pendente = "Pendente";
     public const string Activo = "Activo";
+    public const string Rejeitado = "Rejeitado";
 }
 
 // O utilizador da aplicação. Herda de IdentityUser, que já traz o Id, o email,
