@@ -71,7 +71,7 @@ public class SessaoMaui(IAutenticacaoApi autenticacao, ILogger<SessaoMaui> logge
         await GuardarAsync(atual);
 
         // Avisa quem ouve o Mudou: o EstadoAutenticacaoMaui (o topo passa a "Olá, Ana")
-        // e os estados dos favoritos e do carrinho (passam a guardar na conta).
+        // e o estado dos favoritos (passa a ficar associado à conta).
         AvisarMudanca();
         return ResultadoApi.Ok();
     }

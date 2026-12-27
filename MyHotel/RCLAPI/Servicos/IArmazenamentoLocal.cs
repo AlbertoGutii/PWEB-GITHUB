@@ -3,7 +3,7 @@ namespace RCLAPI.Servicos;
 // Guardar pequenos dados NO DISPOSITIVO do cliente (no localStorage do browser).
 // O localStorage também existe dentro da app MAUI (o BlazorWebView é um browser),
 // por isso a mesma classe serve a Web e o MAUI.
-// Só para coisas que não são segredo (ids de favoritos, quantidades do carrinho).
+// Só para dados que não são segredo, como os identificadores dos favoritos.
 // O token de login NUNCA vai para aqui (aula B).
 public interface IArmazenamentoLocal
 {

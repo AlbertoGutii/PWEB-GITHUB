@@ -19,7 +19,7 @@ public class ResultadoApi
     public static ResultadoApi Falha(string codigo, string mensagem) => new() { Codigo = codigo, Mensagem = mensagem };
 }
 
-// Com dados: ResultadoApi<List<ProdutoDto>>, ResultadoApi<ProdutoDto>, ...
+// Com dados: ResultadoApi<List<AlojamentoMyHotelsDto>>, ResultadoApi<AlojamentoMyHotelsDto>, ...
 public class ResultadoApi<T> : ResultadoApi
 {
     // Só tem valor se Sucesso for true.

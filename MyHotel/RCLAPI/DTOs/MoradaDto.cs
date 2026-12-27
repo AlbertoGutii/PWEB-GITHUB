@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace RCLAPI.DTOs;
 
-// Uma morada, como vai e vem da API (registo, perfil e, na aula C, as encomendas).
+// Uma morada, como vai e vem da API nos processos de registo e edição do perfil.
 // É também o modelo do componente FormMorada: as validações avisam junto a cada campo.
 // class com { get; set; } (e não record): os campos do formulário escrevem nas propriedades.
 public class MoradaDto

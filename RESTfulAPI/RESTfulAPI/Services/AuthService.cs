@@ -71,12 +71,12 @@ public class AuthService(
     {
         // CheckPasswordAsync calcula o hash da palavra-passe recebida e compara-o com o guardado.
         // Email que não existe e palavra-passe errada dão a MESMA resposta: assim, quem tenta
-        // adivinhar não fica a saber que emails têm conta na loja.
+        // adivinhar não fica a saber que endereços de email têm conta na MyHotels.
         var utilizador = await userManager.FindByEmailAsync(dto.Email);
         if (utilizador is null || !await userManager.CheckPasswordAsync(utilizador, dto.Password))
             return Resultado<SessaoDto>.NaoAutenticado(CodigosErro.CredenciaisInvalidas, "O email ou a palavra-passe não estão certos.");
 
-        // A palavra-passe está certa, mas a conta ainda não foi aprovada (funcionários, aula A).
+        // A palavra-passe está certa, mas a conta ainda não foi aprovada pela equipa de gestão.
         if (utilizador.Estado != EstadoUtilizador.Activo)
             return Resultado<SessaoDto>.Proibido(CodigosErro.ContaPendente, "A sua conta não está ativa. Contacte a equipa de gestão para obter ajuda.");
 

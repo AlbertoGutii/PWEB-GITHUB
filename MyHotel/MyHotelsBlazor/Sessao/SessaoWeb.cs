@@ -42,7 +42,7 @@ public class SessaoWeb(
         if (estadoAutenticacao is IHostEnvironmentAuthenticationStateProvider anfitriao)
             anfitriao.SetAuthenticationState(Task.FromResult(new AuthenticationState(Identidade.Anonimo())));
 
-        // Os favoritos e o carrinho deste separador passam a ser os do dispositivo.
+        // Os favoritos deste separador passam a ser os guardados no dispositivo.
         AvisarMudanca();
     }
 

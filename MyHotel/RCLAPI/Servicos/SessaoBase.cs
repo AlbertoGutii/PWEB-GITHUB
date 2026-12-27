@@ -4,8 +4,8 @@ using RCLAPI.DTOs;
 namespace RCLAPI.Servicos;
 
 // Uma sessão guardada: os tokens, e um "trinco" (SemaphoreSlim) para as renovações.
-// O trinco existe porque podem falhar vários pedidos ao mesmo tempo (a Home pede categorias
-// e produtos em paralelo). Sem ele, cada pedido tentava renovar com o MESMO refresh token;
+// O trinco existe porque podem falhar vários pedidos ao mesmo tempo (a Home pede hotéis,
+// alojamentos e destaques em paralelo). Sem ele, cada pedido tentava renovar com o MESMO refresh token;
 // o primeiro conseguia, e os outros eram recusados, porque cada refresh token só serve uma vez.
 // Com ele, só um renova; os outros esperam e depois usam o token novo.
 public class SessaoGuardada(SessaoDto tokens)
