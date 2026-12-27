@@ -29,7 +29,7 @@ public class FavoritosMyHotelsController(AppDbContext db) : ControllerBase
         if (userId is null) return Unauthorized();
 
         var ids = await LerIdsAsync(userId, ct);
-        if (ids.Count == 0) return Ok([]);
+        if (ids.Count == 0) return Ok(Array.Empty<int>());
 
         var alojamentos = await db.Alojamentos
             .AsNoTracking()
