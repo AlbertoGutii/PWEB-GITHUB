@@ -4,7 +4,7 @@ public class FavoritosAlojamentosApi(IHttpClientFactory fabrica, ISessaoUtilizad
     : ApiClienteBase(fabrica, sessao), IFavoritosAlojamentosApi
 {
     public Task<ResultadoApi<List<int>>> ObterIdsAsync() =>
-        GetAsync<List<int>>("api/myhotels/favoritos");
+        GetAsync<List<int>>("api/myhotels/favoritos/ids");
     public Task<ResultadoApi<List<int>>> AdicionarAsync(int id) =>
         PutAsync<List<int>>($"api/myhotels/favoritos/{id}", null);
     public Task<ResultadoApi<List<int>>> RemoverAsync(int id) =>

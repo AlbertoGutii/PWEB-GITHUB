@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RESTfulAPI.Autenticacao;
 using RESTfulAPI.Data;
+using RESTfulAPI.Mappers;
 
 namespace RESTfulAPI.Controllers;
 
@@ -17,11 +18,38 @@ public class FavoritosMyHotelsController(AppDbContext db) : ControllerBase
     private const string Fornecedor = "MyHotels";
     private const string Chave = "AlojamentosFavoritos";
 
+    /// <summary>
+    /// Devolve os dados completos dos alojamentos favoritos do cliente autenticado,
+    /// incluindo hotel, categoria, preço, capacidade e imagem.
+    /// </summary>
     [HttpGet]
     public async Task<IActionResult> Obter(CancellationToken ct)
     {
         var userId = ObterClienteId();
-        return userId is null ? Unauthorized() : Ok(await LerIdsAsync(userId, ct));
+        if (userId is null) return Unauthorized();
+
+        var ids = await LerIdsAsync(userId, ct);
+        if (ids.Count == 0) return Ok([]);
+
+        var alojamentos = await db.Alojamentos
+            .AsNoTracking()
+            .Where(a => ids.Contains(a.Id) &&
+                a.DisponivelParaReserva && a.Hotel.Ativo && a.Categoria.Ativa)
+            .Include(a => a.Hotel)
+            .Include(a => a.Categoria)
+            .OrderBy(a => a.Hotel.Nome)
+            .ThenBy(a => a.Nome)
+            .ToListAsync(ct);
+
+        return Ok(alojamentos.Select(a => a.ToDto()).ToList());
+    }
+
+    /// <summary>Devolve apenas os identificadores, para sincronização do estado dos favoritos.</summary>
+    [HttpGet("ids")]
+    public async Task<IActionResult> ObterIds(CancellationToken ct)
+    {
+        var userId = ObterClienteId();
+        return userId is null ? Unauthorized() : Ok((await LerIdsAsync(userId, ct)).Order().ToList());
     }
 
     [HttpPut("{alojamentoId:int}")]
