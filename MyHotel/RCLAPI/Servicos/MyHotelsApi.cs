@@ -4,9 +4,11 @@ namespace RCLAPI.Servicos;
 
 public class MyHotelsApi(IHttpClientFactory fabrica, ISessaoUtilizador sessao) : ApiClienteBase(fabrica, sessao), IMyHotelsApi
 {
+    // Encaminha as operações do catálogo e das reservas para os endpoints correspondentes da API.
     public Task<ResultadoApi<List<HotelMyHotelsDto>>> ObterHoteisAsync() =>
         GetAsync<List<HotelMyHotelsDto>>("api/myhotels/hoteis");
 
+    // Constrói a query string apenas com os filtros que foram efetivamente selecionados.
     public Task<ResultadoApi<List<AlojamentoMyHotelsDto>>> ObterAlojamentosAsync(int? hotelId = null, int? categoriaId = null)
     {
         var parametros = new List<string>();
