@@ -42,6 +42,19 @@
                             </div>
                             <p class="mb-1">Entrada: @reserva.DataEntrada.ToString("dd/MM/yyyy")</p>
                             <p class="mb-1">Saída: @reserva.DataSaida.ToString("dd/MM/yyyy")</p>
+                            <div class="mt-3 p-3 rounded border">
+                                <strong>Documentos da reserva</strong>
+                                @if (reserva.DataExpedicaoDocumentos is DateTime dataExpedicao)
+                                {
+                                    <p class="mb-0 text-success">
+                                        Documentos expedidos em @dataExpedicao.ToLocalTime().ToString("dd/MM/yyyy 'às' HH:mm").
+                                    </p>
+                                }
+                                else
+                                {
+                                    <p class="mb-0 text-muted">Aguardam a confirmação da reserva e a expedição pela equipa de gestão.</p>
+                                }
+                            </div>
                             <div class="mt-3">
                                 @foreach (var linha in reserva.Linhas)
                                 {
@@ -115,6 +128,7 @@
 
     protected override Task OnInitializedAsync() => CarregarAsync();
 
+    // Obtém o histórico do cliente autenticado, incluindo a data da expedição simulada.
     private async Task CarregarAsync()
     {
         aCarregar = true;
@@ -132,6 +146,7 @@
             reservaSelecionada = null;
     }
 
+    // Confirma o pagamento apenas depois da revisão dos dados apresentados no modal.
     private async Task PagarAsync(int id)
     {
         if (!aPagar.Add(id)) return;

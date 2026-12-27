@@ -11,5 +11,7 @@ public class ReservaDto
     public string Estado { get; set; } = "";
     public decimal Total { get; set; }
     public DateTime? DataPagamento { get; set; }
+    /// <summary>Data UTC da expedição simulada dos documentos; null enquanto não forem emitidos.</summary>
+    public DateTime? DataExpedicaoDocumentos { get; set; }
     public List<LinhaReservaDto> Linhas { get; set; } = [];
 }

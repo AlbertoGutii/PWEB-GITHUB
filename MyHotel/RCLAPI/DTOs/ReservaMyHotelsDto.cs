@@ -23,6 +23,8 @@ public class ReservaMyHotelsDto
     public string Estado { get; set; } = "";
     public decimal Total { get; set; }
     public DateTime? DataPagamento { get; set; }
+    /// <summary>Data UTC da expedição simulada dos documentos, quando já tiver ocorrido.</summary>
+    public DateTime? DataExpedicaoDocumentos { get; set; }
     public List<LinhaReservaMyHotelsDto> Linhas { get; set; } = [];
 }
 

@@ -3,7 +3,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace RESTfulAPI.Entities;
 
-// Reserva efetuada por um cliente para um intervalo de datas.
+/// <summary>Reserva efetuada por um cliente para um intervalo de datas.</summary>
+/// <remarks>Conserva os dados históricos e a data da simulação de expedição dos documentos.</remarks>
 public class Reserva
 {
     public int Id { get; set; }
@@ -26,6 +27,9 @@ public class Reserva
     public decimal Total { get; set; }
 
     public DateTime? DataPagamento { get; set; }
+
+    /// <summary>Data UTC em que a Gestão simulou a expedição dos documentos da reserva.</summary>
+    public DateTime? DataExpedicaoDocumentos { get; set; }
 
     [StringLength(80)]
     public string? ReferenciaPagamento { get; set; }

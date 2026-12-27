@@ -16,6 +16,7 @@ public static class ReservaMapper
         Estado = reserva.Estado,
         Total = reserva.Total,
         DataPagamento = reserva.DataPagamento,
+        DataExpedicaoDocumentos = reserva.DataExpedicaoDocumentos,
         Linhas = reserva.Linhas.Select(l => l.ToDto()).ToList()
     };
 
