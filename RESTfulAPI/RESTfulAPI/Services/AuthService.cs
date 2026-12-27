@@ -78,7 +78,7 @@ public class AuthService(
 
         // A palavra-passe está certa, mas a conta ainda não foi aprovada (funcionários, aula A).
         if (utilizador.Estado != EstadoUtilizador.Activo)
-            return Resultado<SessaoDto>.Proibido(CodigosErro.ContaPendente, "A sua conta ainda não foi aprovada.");
+            return Resultado<SessaoDto>.Proibido(CodigosErro.ContaPendente, "A sua conta não está ativa. Contacte a equipa de gestão para obter ajuda.");
 
         logger.LogInformation("Sessão iniciada: {Email} ({Aplicacao})", utilizador.Email, dto.Aplicacao);
         return Resultado<SessaoDto>.Ok(await EmitirAsync(utilizador, dto.Aplicacao));

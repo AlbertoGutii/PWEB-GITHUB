@@ -144,7 +144,7 @@
 
 /* Zona de baixo do menu: Gerir Utilizadores e Gerir Roles (só para o Admin). */
 .bottom-row {
-    background-color: blue;
+    background-color: #173b3a;
 }
 
 @media (min-width: 641px) {

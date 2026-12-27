@@ -64,3 +64,18 @@ a,.btn-link { color:var(--myhotels-verde); }
 .estado-rejeitado { color:#8a2632; background:#f9dfe2; }
 .cliente-filtros { min-width:13rem; }
 .table thead th { color:#355451; background:#f3f1e9; border-bottom-color:#d9d4c8; }
+
+/* Identidade visual MyHotels: verde profundo, areia e dourado discreto. */
+:root { --myhotels-verde:#245c59; --myhotels-verde-escuro:#173b3a; --myhotels-areia:#fbfaf6; --myhotels-dourado:#b47736; }
+a,.btn-link { color:var(--myhotels-verde); }
+.btn-primary { color:#fff; background:var(--myhotels-verde); border-color:var(--myhotels-verde); }
+.btn-primary:hover { background:var(--myhotels-verde-escuro); border-color:var(--myhotels-verde-escuro); }
+.btn-success { background:#28745b; border-color:#28745b; }
+.btn-outline-warning { color:#80520c; border-color:#b47736; }
+.btn-outline-warning:hover { color:#fff; background:#b47736; border-color:#b47736; }
+.estado-cliente { display:inline-block; min-width:5.8rem; padding:.45rem .7rem; border-radius:999px; font-size:.78rem; font-weight:700; text-align:center; }
+.estado-ativo { color:#15583d; background:#d9f0e3; }
+.estado-pendente { color:#80520c; background:#fff0c2; }
+.estado-rejeitado { color:#8a2632; background:#f9dfe2; }
+.cliente-filtros { min-width:13rem; }
+.table thead th { color:#355451; background:#f3f1e9; border-bottom-color:#d9d4c8; }
