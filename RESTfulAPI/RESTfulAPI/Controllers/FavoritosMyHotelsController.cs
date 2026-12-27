@@ -52,6 +52,7 @@ public class FavoritosMyHotelsController(AppDbContext db) : ControllerBase
         return userId is null ? Unauthorized() : Ok((await LerIdsAsync(userId, ct)).Order().ToList());
     }
 
+    /// <summary>Adiciona um alojamento disponível aos favoritos do cliente autenticado.</summary>
     [HttpPut("{alojamentoId:int}")]
     public async Task<IActionResult> Adicionar(int alojamentoId, CancellationToken ct)
     {
@@ -65,6 +66,7 @@ public class FavoritosMyHotelsController(AppDbContext db) : ControllerBase
         return Ok(ids.Order().ToList());
     }
 
+    /// <summary>Remove um alojamento dos favoritos do cliente autenticado.</summary>
     [HttpDelete("{alojamentoId:int}")]
     public async Task<IActionResult> Remover(int alojamentoId, CancellationToken ct)
     {
@@ -75,6 +77,7 @@ public class FavoritosMyHotelsController(AppDbContext db) : ControllerBase
         return Ok(ids.Order().ToList());
     }
 
+    /// <summary>Importa favoritos locais válidos sem eliminar os favoritos já associados à conta.</summary>
     [HttpPost("sincronizar")]
     public async Task<IActionResult> Sincronizar([FromBody] List<int> alojamentoIds, CancellationToken ct)
     {
@@ -90,6 +93,7 @@ public class FavoritosMyHotelsController(AppDbContext db) : ControllerBase
         return Ok(ids.Order().ToList());
     }
 
+    // Lê os identificadores serializados na tabela de tokens do Identity.
     private async Task<HashSet<int>> LerIdsAsync(string userId, CancellationToken ct)
     {
         var token = await db.UserTokens.AsNoTracking().SingleOrDefaultAsync(t =>
@@ -99,6 +103,7 @@ public class FavoritosMyHotelsController(AppDbContext db) : ControllerBase
         catch (JsonException) { return []; }
     }
 
+    // Persiste o conjunto atualizado, removendo o registo quando deixa de haver favoritos.
     private async Task GuardarIdsAsync(string userId, HashSet<int> ids, CancellationToken ct)
     {
         var token = await db.UserTokens.SingleOrDefaultAsync(t =>

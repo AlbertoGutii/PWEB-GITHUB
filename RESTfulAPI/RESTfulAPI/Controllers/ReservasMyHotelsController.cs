@@ -15,6 +15,7 @@ namespace RESTfulAPI.Controllers;
 [Authorize(Roles = Perfis.Cliente)]
 public class ReservasMyHotelsController(AppDbContext db) : ControllerBase
 {
+    /// <summary>Devolve o histórico de reservas do cliente autenticado, incluindo as respetivas linhas.</summary>
     [HttpGet("minhas")]
     public async Task<IActionResult> ObterMinhasReservas(CancellationToken cancellationToken)
     {
@@ -31,6 +32,7 @@ public class ReservasMyHotelsController(AppDbContext db) : ControllerBase
         return Ok(reservas.Select(r => r.ToDto()));
     }
 
+    /// <summary>Cria uma reserva para um ou vários tipos de alojamento do mesmo hotel.</summary>
     [HttpPost]
     public async Task<IActionResult> CriarReserva(
         [FromBody] CriarReservaMyHotelsDto dto,
@@ -128,6 +130,7 @@ public class ReservasMyHotelsController(AppDbContext db) : ControllerBase
         return Ok(reserva.ToDto());
     }
 
+    /// <summary>Regista o pagamento de demonstração de uma reserva pertencente ao cliente autenticado.</summary>
     [HttpPost("{id:int}/pagamento-simulado")]
     public async Task<IActionResult> ConfirmarPagamentoSimulado(int id, CancellationToken cancellationToken)
     {
@@ -161,6 +164,7 @@ public class ReservasMyHotelsController(AppDbContext db) : ControllerBase
     }
 
     // Devolve o maior número de unidades já reservadas em simultâneo durante o intervalo.
+    // Calcula a ocupação simultânea por eventos de entrada e saída, respeitando o intervalo [entrada, saída[.
     private async Task<int> ObterOcupacaoMaximaAsync(
         int alojamentoId,
         DateOnly dataEntrada,

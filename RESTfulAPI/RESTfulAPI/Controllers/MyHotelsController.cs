@@ -13,6 +13,7 @@ namespace RESTfulAPI.Controllers;
 public class MyHotelsController(AppDbContext db) : ControllerBase
 {
     /// <summary>Lista os hotéis ativos e respetivos dados de apresentação.</summary>
+    /// <summary>Devolve hotéis ativos para a página inicial e para a navegação por hotel.</summary>
     [HttpGet("hoteis")]
     public async Task<IActionResult> ObterHoteis(CancellationToken cancellationToken)
     {

@@ -7,6 +7,7 @@ namespace RESTfulAPI.Data;
 // Verifica a ligação e as tabelas principais antes de a API começar a aceitar pedidos.
 public static class VerificacaoBaseDados
 {
+    /// <summary>Valida a ligação, o esquema partilhado e os dados essenciais antes de iniciar a API.</summary>
     public static async Task<bool> ExecutarAsync(WebApplication app)
     {
         using var scope = app.Services.CreateScope();
