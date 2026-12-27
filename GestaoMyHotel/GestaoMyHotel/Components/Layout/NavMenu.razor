@@ -9,28 +9,49 @@
 <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
     <nav class="flex-column">
         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">Painel de gestão</NavLink>
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span>
+                Painel de gestão
+            </NavLink>
         </div>
         <AuthorizeView Roles="Admin,Gestor">
             <div class="nav-item px-3">
-                <NavLink class="nav-link" href="hotels">Hotéis</NavLink>
+                <NavLink class="nav-link" href="hotels">
+                    <span class="bi bi-building-nav-menu" aria-hidden="true"></span>
+                    Hotéis
+                </NavLink>
             </div>
             <div class="nav-item px-3">
-                <NavLink class="nav-link" href="alojamentos">Alojamentos</NavLink>
+                <NavLink class="nav-link" href="alojamentos">
+                    <span class="bi bi-bed-nav-menu" aria-hidden="true"></span>
+                    Alojamentos
+                </NavLink>
             </div>
             <div class="nav-item px-3">
-                <NavLink class="nav-link" href="categoriaalojamentos">Categorias de alojamento</NavLink>
+                <NavLink class="nav-link" href="categoriaalojamentos">
+                    <span class="bi bi-grelha-nav-menu" aria-hidden="true"></span>
+                    Categorias de alojamento
+                </NavLink>
             </div>
             <div class="nav-item px-3">
-                <NavLink class="nav-link" href="reservas">Reservas</NavLink>
+                <NavLink class="nav-link" href="reservas">
+                    <span class="bi bi-calendar-nav-menu" aria-hidden="true"></span>
+                    Reservas
+                </NavLink>
             </div>
             <div class="nav-item px-3">
-                <NavLink class="nav-link" href="clientes">Clientes</NavLink>
+                <NavLink class="nav-link" href="clientes">
+                    <span class="bi bi-pessoas-nav-menu" aria-hidden="true"></span>
+                    Clientes
+                </NavLink>
             </div>
         </AuthorizeView>
         <AuthorizeView Roles="Admin">
             <div class="nav-item px-3">
-                <NavLink class="nav-link" href="funcionarios">Funcionários</NavLink>
+                <NavLink class="nav-link" href="funcionarios">
+                    <span class="bi bi-person-badge-nav-menu" aria-hidden="true"></span>
+                    Funcionários
+                </NavLink>
             </div>
         </AuthorizeView>
     </nav>

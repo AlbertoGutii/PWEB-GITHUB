@@ -28,6 +28,9 @@ public class Reserva
 
     public DateTime? DataPagamento { get; set; }
 
+    // Data em que a emissão/envio dos documentos da reserva foi simulado.
+    public DateTime? DataExpedicaoDocumentos { get; set; }
+
     [StringLength(80)]
     public string? ReferenciaPagamento { get; set; }
 

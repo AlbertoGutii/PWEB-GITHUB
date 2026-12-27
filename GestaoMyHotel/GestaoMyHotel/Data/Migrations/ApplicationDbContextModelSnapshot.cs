@@ -342,6 +342,7 @@ namespace GestaoMyHotel.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
                     b.Property<string>("ClienteId").IsRequired().HasMaxLength(450).HasColumnType("nvarchar(450)");
                     b.Property<DateTime>("DataCriacao").HasColumnType("datetime2");
+                    b.Property<DateTime?>("DataExpedicaoDocumentos").HasColumnType("datetime2");
                     b.Property<DateOnly>("DataEntrada").HasColumnType("date");
                     b.Property<DateTime?>("DataPagamento").HasColumnType("datetime2");
                     b.Property<DateOnly>("DataSaida").HasColumnType("date");

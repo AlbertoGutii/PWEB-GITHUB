@@ -25,13 +25,9 @@
     text-align: center;
 }
 
-/* O nome da loja (AppConfig.tituloHomePage): dourado. Substitui o .navbar-brand do template. */
-.logo-span {
-    color: #e6bd78;
-    font-size: 30px;
-    text-decoration: none;
-    vertical-align: middle;
-}
+/* Nome da aplicação: mantém-se numa única linha dentro da barra lateral alargada. */
+.top-row .container-fluid { white-space: nowrap; padding-left: .35rem; padding-right: .35rem; }
+.logo-span { color: #e6bd78; font-size: 27px; text-decoration: none; vertical-align: middle; display: inline-block; white-space: nowrap; letter-spacing: -.5px; }
 
 /* Os ícones das entradas do menu (Bootstrap Icons em SVG). Iguais ao template. */
 .bi {
@@ -58,6 +54,17 @@
 
 .bi-lock-nav-menu {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='white' class='bi bi-list-nested' viewBox='0 0 16 16'%3E%3Cpath d='M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2zM5 8h6a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z'/%3E%3C/svg%3E");
+}
+
+
+.bi-building-nav-menu {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='white' viewBox='0 0 16 16'%3E%3Cpath d='M4 1.5A1.5 1.5 0 0 1 5.5 0h5A1.5 1.5 0 0 1 12 1.5V15H4zM6 2v2h1V2zm3 0v2h1V2zM6 6v2h1V6zm3 0v2h1V6zm-3 4v2h1v-2zm3 0v2h1v-2zM1 5h2v10H1zm12 2h2v8h-2z'/%3E%3C/svg%3E");
+}
+.bi-bed-nav-menu {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='white' viewBox='0 0 16 16'%3E%3Cpath d='M2 3a1 1 0 0 1 1 1v3h10V5a1 1 0 0 1 2 0v7h-2v-2H3v2H1V4a1 1 0 0 1 1-1m2 2a2 2 0 1 0 0 4h3a2 2 0 1 0 0-4z'/%3E%3C/svg%3E");
+}
+.bi-calendar-nav-menu {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='white' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 5v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5z'/%3E%3C/svg%3E");
 }
 
 .bi-person-nav-menu {
