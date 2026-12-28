@@ -1,0 +1,15 @@
+BASE DE DADOS MyHotels
+
+1. Fazer duplo clique em criar-base-de-dados.cmd (precisa de SQL Server LocalDB e sqlcmd,
+   incluídos no Visual Studio 2022). Cria a base MyHotelsPWeb e gera MyHotelsPWeb.bak.
+   Em alternativa, abrir MyHotelsPWeb.sql no SSMS e executar.
+2. Se a base MyHotelsPWeb já existir, o script não a altera. Para usar estes dados, apagar
+   primeiro a base antiga (SQL Server Object Explorer > Delete, com "Close existing connections").
+3. Arrancar GestaoMyHotel, depois RESTfulAPI, depois o frontend.
+
+CONTAS DE DEMONSTRAÇÃO (palavra-passe de todas: Is3C..00)
+  admin@localhost.com     Admin
+  gestor@myhotels.pt      Gestor (funcionário)
+  cliente@myhotels.pt     Cliente, Activo
+  cliente2@myhotels.pt    Cliente, Activo
+  pendente@myhotels.pt    Cliente, Pendente

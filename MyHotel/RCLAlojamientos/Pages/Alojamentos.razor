@@ -38,6 +38,16 @@
                     }
                 </select>
             </div>
+            <div>
+                <label for="filtro-categoria" class="form-label">Categoria</label>
+                <select id="filtro-categoria" class="form-select" @bind="categoriaSelecionada">
+                    <option value="0">Todas as categorias</option>
+                    @foreach (var categoria in alojamentos.Select(a => a.Categoria).DistinctBy(c => c.Id).OrderBy(c => c.Nome))
+                    {
+                        <option value="@categoria.Id">@categoria.Nome</option>
+                    }
+                </select>
+            </div>
             <div class="alojamentos-resultado">@alojamentosFiltrados.Count() alojamento(s)</div>
         </section>
 
@@ -64,6 +74,7 @@
     private List<HotelMyHotelsDto> hoteis = [];
     private string pesquisa = "";
     private int hotelSelecionado;
+    private int categoriaSelecionada;
     [Parameter] public int HotelId { get; set; }
     private string TituloPagina => HotelId > 0 ? hoteis.FirstOrDefault(h => h.Id == HotelId)?.Nome ?? "Alojamentos do hotel" : "Alojamentos";
     private string DescricaoPagina => HotelId > 0 ? "Consulte os alojamentos disponíveis neste hotel e escolha a sua estadia." : "Encontre o espaço ideal para a sua próxima estadia.";
@@ -74,6 +85,7 @@
     private IEnumerable<AlojamentoMyHotelsDto> alojamentosFiltrados =>
         alojamentos.Where(a =>
             (hotelSelecionado == 0 || a.Hotel.Id == hotelSelecionado) &&
+            (categoriaSelecionada == 0 || a.Categoria.Id == categoriaSelecionada) &&
             (string.IsNullOrWhiteSpace(pesquisa) ||
              a.Nome.Contains(pesquisa, StringComparison.OrdinalIgnoreCase) ||
              a.Hotel.Nome.Contains(pesquisa, StringComparison.OrdinalIgnoreCase) ||
@@ -100,6 +112,7 @@
 
         hoteis = pedidoHoteis.Result.Sucesso ? pedidoHoteis.Result.Dados ?? [] : [];
         hotelSelecionado = HotelId;
+        categoriaSelecionada = CategoriaId;
         aCarregar = false;
     }
 }

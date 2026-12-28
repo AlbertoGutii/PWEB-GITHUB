@@ -1,4 +1,5 @@
 @page "/alojamentos/delete"
+@attribute [Authorize(Roles = "Admin,Gestor")]
 @using Microsoft.EntityFrameworkCore
 @using GestaoMyHotel.Entities
 @inject IDbContextFactory<GestaoMyHotel.Data.ApplicationDbContext> DbFactory
@@ -57,8 +58,12 @@
             <dt class="col-sm-2">CategoriaAlojamentoId</dt>
             <dd class="col-sm-10">@alojamento.CategoriaAlojamentoId</dd>
         </dl>
+        @if (bloqueado)
+        {
+            <div class="alert alert-warning">Este alojamento tem reservas associadas e não pode ser apagado. Pode inativá-lo na listagem.</div>
+        }
         <EditForm method="post" Model="alojamento" OnValidSubmit="DeleteAlojamento" FormName="delete" Enhance>
-            <button type="submit" class="btn btn-danger" title="Apagar" disabled="@(alojamento is null)"><img src="/img/deleteicon.png" style="height:30px" alt="Apagar" /></button> |
+            <button type="submit" class="btn btn-danger" title="Apagar" disabled="@(alojamento is null || bloqueado)"><img src="/img/deleteicon.png" style="height:30px" alt="Apagar" /></button> |
             <a href="/alojamentos" title="Voltar à lista"><img src="/img/backicon.png" style="height:30px" alt="Voltar" /></a>
         </EditForm>
     }
@@ -70,6 +75,8 @@
     [SupplyParameterFromQuery]
     private int Id { get; set; }
 
+    private bool bloqueado;
+
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
@@ -79,11 +86,19 @@
         {
             NavigationManager.NavigateTo("notfound");
         }
+
+        bloqueado = await context.LinhasReserva.AnyAsync(l => l.AlojamentoId == Id);
     }
 
     private async Task DeleteAlojamento()
     {
         using var context = DbFactory.CreateDbContext();
+        // Volta a verificar no momento de apagar.
+        if (await context.LinhasReserva.AnyAsync(l => l.AlojamentoId == Id))
+        {
+            bloqueado = true;
+            return;
+        }
         context.Alojamentos.Remove(alojamento!);
         await context.SaveChangesAsync();
         NavigationManager.NavigateTo("/alojamentos");

@@ -1,4 +1,4 @@
-﻿@page "/funcionarios"
+@page "/funcionarios"
 @* Ficha 8: os funcionários (role Funcionario) e o seu estado. O Admin aprova quem se registou
    e pode suspender quem já não deve entrar. Página interativa: por isso NÃO pode ficar
    em /Account/... (essas páginas não têm interatividade, e os botões não funcionavam). *@
@@ -7,6 +7,7 @@
 @* Só o Admin. *@
 @attribute [Authorize(Roles = "Admin")]
 @inject UserManager<ApplicationUser> UserManager
+@inject AuthenticationStateProvider Autenticacao
 
 <PageTitle>Funcionários</PageTitle>
 
@@ -20,6 +21,11 @@
     </div>
 }
 <Aviso Erro="@erro" />
+
+<div class="input-group mb-3" style="max-width: 36rem">
+    <input type="email" class="form-control" placeholder="Email de uma conta existente" aria-label="Email" @bind="emailNovo" />
+    <button type="button" class="btn btn-primary" @onclick="AtribuirPerfilAsync">Atribuir perfil Funcionário</button>
+</div>
 
 <div class="mb-3" style="max-width: 20rem">
     <label for="filtro" class="form-label">Mostrar:</label>
@@ -70,13 +76,21 @@ else
                         }
                     </td>
                     <td class="text-end">
-                        @if (f.Estado == EstadoUtilizador.Activo)
+                        @if (f.Id == meuId)
+                        {
+                            <span class="small text-muted">A sua conta</span>
+                        }
+                        else if (f.Estado == EstadoUtilizador.Activo)
                         {
                             <button class="btn btn-sm btn-outline-danger" @onclick="() => aSuspender = f">Suspender</button>
                         }
                         else
                         {
                             <button class="btn btn-sm btn-success" @onclick="() => AprovarAsync(f)">Aprovar</button>
+                        }
+                        @if (f.Id != meuId)
+                        {
+                            <button class="btn btn-sm btn-outline-secondary ms-1" @onclick="() => RetirarPerfilAsync(f)">Retirar perfil</button>
                         }
                     </td>
                 </tr>
@@ -105,7 +119,40 @@ else
     // O funcionário que o Admin quer suspender (a confirmação abre enquanto não for null).
     private ApplicationUser? aSuspender;
 
-    protected override Task OnInitializedAsync() => CarregarAsync();
+    private string? meuId;
+    private string emailNovo = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var estado = await Autenticacao.GetAuthenticationStateAsync();
+        meuId = UserManager.GetUserId(estado.User);
+        await CarregarAsync();
+    }
+
+    private async Task AtribuirPerfilAsync()
+    {
+        erro = sucesso = null;
+        var utilizador = await UserManager.FindByEmailAsync(emailNovo.Trim());
+        if (utilizador is null) { erro = "Não existe nenhuma conta com esse email."; return; }
+        if (await UserManager.IsInRoleAsync(utilizador, "Gestor")) { erro = "Essa conta já tem o perfil Funcionário."; return; }
+
+        var resultado = await UserManager.AddToRoleAsync(utilizador, "Gestor");
+        if (!resultado.Succeeded) { erro = string.Join(" ", resultado.Errors.Select(e => e.Description)); return; }
+        sucesso = $"Perfil Funcionário atribuído a {utilizador.Email}.";
+        emailNovo = "";
+        await CarregarAsync();
+    }
+
+    private async Task RetirarPerfilAsync(ApplicationUser funcionario)
+    {
+        erro = sucesso = null;
+        if (funcionario.Id == meuId) return;
+        var resultado = await UserManager.RemoveFromRoleAsync(funcionario, "Gestor");
+        if (!resultado.Succeeded) { erro = string.Join(" ", resultado.Errors.Select(e => e.Description)); return; }
+        await UserManager.UpdateSecurityStampAsync(funcionario);
+        sucesso = $"Perfil Funcionário retirado a {funcionario.Email}.";
+        await CarregarAsync();
+    }
 
     private async Task CarregarAsync()
     {

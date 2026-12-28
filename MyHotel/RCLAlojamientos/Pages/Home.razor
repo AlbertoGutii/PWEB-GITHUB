@@ -5,12 +5,7 @@
 <PageTitle>MyHotels | Alojamentos</PageTitle>
 
 <main class="myhotels-home">
-    <section class="myhotels-hero">
-        <p class="myhotels-eyebrow">MYHOTELS</p>
-        <h1>Encontre o alojamento ideal para a sua próxima viagem.</h1>
-        <p>Explore hotéis e apartamentos, conheça os alojamentos disponíveis e escolha onde começa a sua próxima experiência.</p>
-        <a class="btn btn-light mt-2" href="/alojamentos">Explorar alojamentos</a>
-    </section>
+    <h1 class="visually-hidden">MyHotels: hotéis e alojamentos</h1>
 
     @if (!string.IsNullOrWhiteSpace(erro))
     {
@@ -25,11 +20,53 @@
     }
     else
     {
+        @* Friso 1: hotéis. Ao escolher um, o friso de alojamentos mostra só os desse hotel. *@
+        <div class="myhotels-friso" id="hoteis">
+            <Carrossel Titulo="Hotéis e aparthotéis" Itens="hoteis">
+                <ItemTemplate Context="hotel">
+                    <button type="button" class="friso-cartao @(hotel.Id == hotelSelecionado ? "ativo" : "")"
+                            aria-pressed="@(hotel.Id == hotelSelecionado ? "true" : "false")"
+                            @onclick="() => SelecionarHotel(hotel.Id)">
+                        <span class="friso-imagem"><ImagemMyHotels Imagem="hotel.Imagem" Alt="@hotel.Nome" /></span>
+                        <strong>@hotel.Nome</strong>
+                        <small>@hotel.Localidade · @hotel.TotalAlojamentos alojamento(s)</small>
+                    </button>
+                </ItemTemplate>
+                <Vazio><p>Não existem hotéis para apresentar.</p></Vazio>
+            </Carrossel>
+        </div>
+
+        @* Friso 2: categorias que existem no hotel escolhido. *@
+        <div class="myhotels-friso">
+            <Carrossel Titulo="Categorias" Itens="Categorias">
+                <ItemTemplate Context="categoria">
+                    <button type="button" class="friso-cartao @(categoria.Id == categoriaSelecionada ? "ativo" : "")"
+                            aria-pressed="@(categoria.Id == categoriaSelecionada ? "true" : "false")"
+                            @onclick="() => SelecionarCategoria(categoria.Id)">
+                        <span class="friso-imagem"><ImagemMyHotels Imagem="categoria.Imagem" Alt="@categoria.Nome" /></span>
+                        <strong>@categoria.Nome</strong>
+                    </button>
+                </ItemTemplate>
+                <Vazio><p>Não existem categorias para apresentar.</p></Vazio>
+            </Carrossel>
+        </div>
+
+        @* Friso 3: alojamentos, filtrados pelas escolhas anteriores. *@
+        <div class="myhotels-friso friso-alojamentos" id="alojamentos">
+            <Carrossel Titulo="Alojamentos" Itens="AlojamentosVisiveis" MostrarIndicadores="true">
+                <ItemTemplate Context="alojamento">
+                    <CartaoAlojamento Alojamento="alojamento" />
+                </ItemTemplate>
+                <Vazio><p>Não existem alojamentos disponíveis para apresentar.</p></Vazio>
+            </Carrossel>
+            <a href="@(hotelSelecionado > 0 ? $"/hoteis/{hotelSelecionado}" : "/alojamentos")">Ver todos</a>
+        </div>
+
         @if (destaque is not null)
         {
             <section class="myhotels-destaque">
                 <div>
-                    <span class="myhotels-etiqueta">Sugestão em destaque</span>
+                    <span class="myhotels-etiqueta">A nossa sugestão</span>
                     <h2>@destaque.Nome</h2>
                     <p>@destaque.Hotel.Nome · @destaque.Hotel.Localidade</p>
                     <p>@destaque.Descricao</p>
@@ -41,68 +78,46 @@
                 </div>
             </section>
         }
-
-        <section class="myhotels-seccao">
-            <div class="myhotels-titulo">
-                <div>
-                    <span class="myhotels-etiqueta">Os nossos destinos</span>
-                    <h2>Hotéis e aparthotéis</h2>
-                </div>
-                <span>@(hoteis?.Count ?? 0) hotéis</span>
-            </div>
-            @if (hoteis is { Count: > 0 })
-            {
-                <div class="myhotels-grelha">
-                    @foreach (var hotel in hoteis)
-                    {
-                        <a class="myhotels-cartao myhotels-cartao-link" href="@($"/hoteis/{hotel.Id}")" aria-label="@($"Ver alojamentos de {hotel.Nome}")">
-                            <div class="myhotels-imagem">
-                                <ImagemMyHotels Imagem="hotel.Imagem" Alt="@hotel.Nome" />
-                            </div>
-                            <div class="myhotels-cartao-corpo">
-                                <p class="myhotels-local">@hotel.Localidade</p>
-                                <h3>@hotel.Nome</h3>
-                                <p>@hotel.Descricao</p>
-                                <span>@hotel.TotalAlojamentos alojamento(s)</span>
-                            </div>
-                        </a>
-                    }
-                </div>
-            }
-        </section>
-
-        <section class="myhotels-seccao" id="alojamentos">
-            <div class="myhotels-titulo">
-                <div>
-                    <span class="myhotels-etiqueta">Descubra a oferta</span>
-                    <h2>Alojamentos em destaque</h2>
-                </div>
-                <a href="/alojamentos">Ver todos</a>
-            </div>
-            @if (alojamentos is { Count: > 0 })
-            {
-                <div class="alojamentos-grelha">
-                    @foreach (var alojamento in alojamentos.Take(6))
-                    {
-                        <CartaoAlojamento Alojamento="alojamento" />
-                    }
-                </div>
-            }
-            else
-            {
-                <p>Não existem alojamentos disponíveis para apresentar.</p>
-            }
-        </section>
     }
 </main>
 
 @code {
     private static readonly CultureInfo CulturaPortuguesa = CultureInfo.GetCultureInfo("pt-PT");
-    private List<HotelMyHotelsDto>? hoteis;
+    private List<HotelMyHotelsDto> hoteis = [];
     private List<AlojamentoMyHotelsDto>? alojamentos;
     private AlojamentoMyHotelsDto? destaque;
     private string? erro;
     private bool aCarregar = true;
+
+    // Escolhas feitas nos frisos (0 = sem filtro).
+    private int hotelSelecionado;
+    private int categoriaSelecionada;
+
+    // Cada categoria usa a imagem de um dos seus alojamentos.
+    private record CategoriaFriso(int Id, string Nome, byte[]? Imagem);
+
+    private IEnumerable<AlojamentoMyHotelsDto> AlojamentosDoHotel =>
+        (alojamentos ?? []).Where(a => hotelSelecionado == 0 || a.Hotel.Id == hotelSelecionado);
+
+    private List<CategoriaFriso> Categorias => AlojamentosDoHotel
+        .GroupBy(a => a.Categoria.Id)
+        .Select(g => new CategoriaFriso(g.Key, g.First().Categoria.Nome, g.First().Imagem))
+        .OrderBy(c => c.Nome)
+        .ToList();
+
+    private List<AlojamentoMyHotelsDto> AlojamentosVisiveis => AlojamentosDoHotel
+        .Where(a => categoriaSelecionada == 0 || a.Categoria.Id == categoriaSelecionada)
+        .ToList();
+
+    // Um segundo clique na mesma escolha retira o filtro.
+    private void SelecionarHotel(int id)
+    {
+        hotelSelecionado = hotelSelecionado == id ? 0 : id;
+        categoriaSelecionada = 0;
+    }
+
+    private void SelecionarCategoria(int id) =>
+        categoriaSelecionada = categoriaSelecionada == id ? 0 : id;
 
     protected override Task OnInitializedAsync() => CarregarAsync();
 

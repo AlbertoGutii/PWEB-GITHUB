@@ -2,9 +2,11 @@
 @attribute [Authorize(Roles = "Admin,Gestor")]
 @using Microsoft.AspNetCore.Identity
 @inject UserManager<ApplicationUser> UserManager
+@inject AuthenticationStateProvider Autenticacao
 <PageTitle>Clientes | MyHotels</PageTitle>
 <div class="container py-4">
  <h1>Clientes</h1><p class="text-muted">Gestão das contas registadas na plataforma.</p>
+ <div class="input-group mb-3" style="max-width:34rem"><input type="email" class="form-control" placeholder="Email de uma conta existente" aria-label="Email" @bind="emailNovo" /><button type="button" class="btn btn-primary" @onclick="AtribuirPerfilAsync">Atribuir perfil Cliente</button></div>
  <div class="mb-3" style="max-width:16rem"><label for="filtroEstado" class="form-label">Estado da conta</label>
  <select id="filtroEstado" class="form-select" @bind="filtroEstado" @bind:after="CarregarAsync"><option value="">Todos</option><option value="@EstadoUtilizador.Pendente">Pendentes</option><option value="@EstadoUtilizador.Activo">Ativos</option><option value="@EstadoUtilizador.Rejeitado">Rejeitados</option></select></div>
  @if (sucesso is not null) { <div class="alert alert-success">@sucesso</div> } @if (erro is not null) { <div class="alert alert-danger">@erro</div> }
@@ -13,17 +15,43 @@
  @foreach (var c in clientes) { <tr><td>@c.Nome @c.Apelido</td><td>@c.Email</td><td>@c.Telemovel</td><td>
  @if(c.Estado == EstadoUtilizador.Activo) { <span class="badge estado-cliente estado-ativo">Ativo</span> } else if(c.Estado == EstadoUtilizador.Rejeitado) { <span class="badge estado-cliente estado-rejeitado">Rejeitado</span> } else { <span class="badge estado-cliente estado-pendente">Pendente</span> }
  </td><td>@c.DataRegisto.ToLocalTime().ToString("dd/MM/yyyy")</td><td class="text-end">
- @if(aProcessar.Contains(c.Id)) { <span class="small text-muted">A processar...</span> } else if(c.Estado == EstadoUtilizador.Pendente) {
+ @if(c.EFuncionario) { <span class="small text-muted">Conta de funcionário</span> } else if(aProcessar.Contains(c.Id)) { <span class="small text-muted">A processar...</span> } else if(c.Estado == EstadoUtilizador.Pendente) {
  <button class="btn btn-sm btn-success me-1" @onclick="() => AlterarEstadoAsync(c, EstadoUtilizador.Activo)">Aprovar</button><button class="btn btn-sm btn-outline-danger" @onclick="() => AlterarEstadoAsync(c, EstadoUtilizador.Rejeitado)">Rejeitar</button>
  } else if(c.Estado == EstadoUtilizador.Activo) { <button class="btn btn-sm btn-outline-warning" @onclick="() => AlterarEstadoAsync(c, EstadoUtilizador.Pendente)">Inativar</button> } else { <button class="btn btn-sm btn-success" @onclick="() => AlterarEstadoAsync(c, EstadoUtilizador.Activo)">Reativar</button> }
+ @if(!c.EFuncionario && !aProcessar.Contains(c.Id)) { <button class="btn btn-sm btn-outline-secondary ms-1" @onclick="() => RetirarPerfilAsync(c)">Retirar perfil</button> }
  </td></tr> }</tbody></table></div><p class="text-muted small">As contas são inativadas ou rejeitadas sem apagar o histórico de reservas.</p> }
 </div>
 @code {
  private List<ClienteLinha>? clientes; private readonly HashSet<string> aProcessar = []; private string filtroEstado = ""; private string? sucesso, erro;
- protected override Task OnInitializedAsync() => CarregarAsync();
+ private string emailNovo = ""; private string? meuId;
+ private HashSet<string> funcionarios = [];
+ protected override async Task OnInitializedAsync() { meuId = UserManager.GetUserId((await Autenticacao.GetAuthenticationStateAsync()).User); await CarregarAsync(); }
+ // Só Admin/Funcionário chegam a esta página. As contas de funcionários não são geridas aqui.
+ private async Task<bool> EContaDeFuncionarioAsync(ApplicationUser u) => u.Id == meuId || await UserManager.IsInRoleAsync(u, "Admin") || await UserManager.IsInRoleAsync(u, "Gestor");
+ private async Task AtribuirPerfilAsync()
+ {
+     erro = sucesso = null;
+     var u = await UserManager.FindByEmailAsync(emailNovo.Trim());
+     if (u is null) { erro = "Não existe nenhuma conta com esse email."; return; }
+     if (await EContaDeFuncionarioAsync(u)) { erro = "As contas de funcionários não podem receber o perfil Cliente."; return; }
+     if (await UserManager.IsInRoleAsync(u, "Cliente")) { erro = "Essa conta já tem o perfil Cliente."; return; }
+     var r = await UserManager.AddToRoleAsync(u, "Cliente");
+     if (!r.Succeeded) { erro = string.Join(" ", r.Errors.Select(e => e.Description)); return; }
+     sucesso = $"Perfil Cliente atribuído a {u.Email}."; emailNovo = ""; await CarregarAsync();
+ }
+ private async Task RetirarPerfilAsync(ClienteLinha c)
+ {
+     erro = sucesso = null;
+     var u = await UserManager.FindByIdAsync(c.Id);
+     if (u is null || await EContaDeFuncionarioAsync(u)) { erro = "Não é possível alterar esta conta."; return; }
+     var r = await UserManager.RemoveFromRoleAsync(u, "Cliente");
+     if (!r.Succeeded) { erro = string.Join(" ", r.Errors.Select(e => e.Description)); return; }
+     await UserManager.UpdateSecurityStampAsync(u);
+     sucesso = $"Perfil Cliente retirado a {u.Email}."; await CarregarAsync();
+ }
  // Lista as contas Cliente e aplica o filtro selecionado.
- private async Task CarregarAsync() { var users = await UserManager.GetUsersInRoleAsync("Cliente"); clientes = users.Where(u => filtroEstado == "" || u.Estado == filtroEstado).OrderBy(u => u.Estado).ThenBy(u => u.Nome).Select(u => new ClienteLinha { Id=u.Id, Nome=u.Nome, Apelido=u.Apelido, Email=u.Email, Telemovel=u.Telemovel, Estado=u.Estado, DataRegisto=u.DataRegisto }).ToList(); }
+ private async Task CarregarAsync() { var users = await UserManager.GetUsersInRoleAsync("Cliente"); clientes = users.Where(u => filtroEstado == "" || u.Estado == filtroEstado).OrderBy(u => u.Estado).ThenBy(u => u.Nome).Select(u => new ClienteLinha { Id=u.Id, Nome=u.Nome, Apelido=u.Apelido, Email=u.Email, Telemovel=u.Telemovel, Estado=u.Estado, DataRegisto=u.DataRegisto }).ToList(); funcionarios = (await UserManager.GetUsersInRoleAsync("Admin")).Concat(await UserManager.GetUsersInRoleAsync("Gestor")).Select(u => u.Id).ToHashSet(); foreach (var c in clientes) c.EFuncionario = funcionarios.Contains(c.Id); }
  // Atualiza o estado sem eliminar o histórico de reservas.
- private async Task AlterarEstadoAsync(ClienteLinha c, string estado) { if(!aProcessar.Add(c.Id)) return; erro=null; sucesso=null; try { var u=await UserManager.FindByIdAsync(c.Id); if(u is null || !await UserManager.IsInRoleAsync(u,"Cliente")) { erro="A conta já não existe ou deixou de ter o perfil Cliente."; return; } u.Estado=estado; var result=await UserManager.UpdateAsync(u); if(result.Succeeded) await UserManager.UpdateSecurityStampAsync(u); if(!result.Succeeded) { erro=string.Join(" ",result.Errors.Select(e=>e.Description)); return; } sucesso=estado==EstadoUtilizador.Activo?"Conta ativada.":estado==EstadoUtilizador.Rejeitado?"Pedido de registo rejeitado.":"Conta inativada."; } finally { aProcessar.Remove(c.Id); await CarregarAsync(); } }
- private sealed class ClienteLinha { public string Id {get;set;}=""; public string? Nome {get;set;} public string? Apelido {get;set;} public string? Email {get;set;} public string? Telemovel {get;set;} public string Estado {get;set;}=""; public DateTime DataRegisto {get;set;} }
+ private async Task AlterarEstadoAsync(ClienteLinha c, string estado) { if(!aProcessar.Add(c.Id)) return; erro=null; sucesso=null; try { var u=await UserManager.FindByIdAsync(c.Id); if(u is null || !await UserManager.IsInRoleAsync(u,"Cliente")) { erro="A conta já não existe ou deixou de ter o perfil Cliente."; return; } if(await EContaDeFuncionarioAsync(u)) { erro="Não é possível alterar o estado de uma conta de funcionário nesta página."; return; } u.Estado=estado; var result=await UserManager.UpdateAsync(u); if(result.Succeeded) await UserManager.UpdateSecurityStampAsync(u); if(!result.Succeeded) { erro=string.Join(" ",result.Errors.Select(e=>e.Description)); return; } sucesso=estado==EstadoUtilizador.Activo?"Conta ativada.":estado==EstadoUtilizador.Rejeitado?"Pedido de registo rejeitado.":"Conta inativada."; } finally { aProcessar.Remove(c.Id); await CarregarAsync(); } }
+ private sealed class ClienteLinha { public string Id {get;set;}=""; public string? Nome {get;set;} public string? Apelido {get;set;} public string? Email {get;set;} public string? Telemovel {get;set;} public string Estado {get;set;}=""; public DateTime DataRegisto {get;set;} public bool EFuncionario {get;set;} }
 }

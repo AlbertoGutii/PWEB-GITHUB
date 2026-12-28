@@ -43,16 +43,16 @@ public class ReservasMyHotelsController(AppDbContext db) : ControllerBase
 
         var hoje = DateOnly.FromDateTime(DateTime.UtcNow);
         if (dto.DataEntrada < hoje || dto.DataSaida <= dto.DataEntrada)
-            return BadRequest(new { mensagem = "Selecione datas de entrada e saída válidas." });
+            return Problem(detail: "Selecione datas de entrada e saída válidas.", statusCode: StatusCodes.Status400BadRequest);
 
         var noites = dto.DataSaida.DayNumber - dto.DataEntrada.DayNumber;
         if (noites > 60)
-            return BadRequest(new { mensagem = "A duração máxima de uma reserva é de 60 noites." });
+            return Problem(detail: "A duração máxima de uma reserva é de 60 noites.", statusCode: StatusCodes.Status400BadRequest);
 
         // Não permite repetir o mesmo alojamento em várias linhas do pedido.
         var idsAlojamentos = dto.Linhas.Select(l => l.AlojamentoId).ToList();
         if (idsAlojamentos.Distinct().Count() != idsAlojamentos.Count)
-            return BadRequest(new { mensagem = "Cada tipo de alojamento só pode aparecer uma vez na reserva." });
+            return Problem(detail: "Cada tipo de alojamento só pode aparecer uma vez na reserva.", statusCode: StatusCodes.Status400BadRequest);
 
         await using var transacao = await db.Database.BeginTransactionAsync(
             System.Data.IsolationLevel.Serializable, cancellationToken);
@@ -68,14 +68,14 @@ public class ReservasMyHotelsController(AppDbContext db) : ControllerBase
             .ToListAsync(cancellationToken);
 
         if (alojamentos.Count != idsAlojamentos.Count)
-            return NotFound(new { mensagem = "Um ou mais alojamentos selecionados não existem." });
+            return Problem(detail: "Um ou mais alojamentos selecionados não existem.", statusCode: StatusCodes.Status404NotFound);
 
         if (alojamentos.Any(a => !a.DisponivelParaReserva || !a.Hotel.Ativo || !a.Categoria.Ativa))
-            return Conflict(new { mensagem = "Um ou mais alojamentos selecionados já não estão disponíveis para reserva." });
+            return Problem(detail: "Um ou mais alojamentos selecionados já não estão disponíveis para reserva.", statusCode: StatusCodes.Status409Conflict);
 
         // Todos os alojamentos de uma reserva têm de pertencer ao mesmo hotel.
         if (alojamentos.Select(a => a.HotelId).Distinct().Count() != 1)
-            return BadRequest(new { mensagem = "Todos os alojamentos de uma reserva têm de pertencer ao mesmo hotel." });
+            return Problem(detail: "Todos os alojamentos de uma reserva têm de pertencer ao mesmo hotel.", statusCode: StatusCodes.Status400BadRequest);
 
         var linhasReserva = new List<LinhaReserva>();
         decimal total = 0;
@@ -85,13 +85,13 @@ public class ReservasMyHotelsController(AppDbContext db) : ControllerBase
             var alojamento = alojamentos.Single(a => a.Id == linhaPedido.AlojamentoId);
 
             if (linhaPedido.Quantidade > alojamento.QuantidadeDisponivel)
-                return Conflict(new { mensagem = $"A quantidade selecionada para '{alojamento.Nome}' não está disponível." });
+                return Problem(detail: $"A quantidade selecionada para '{alojamento.Nome}' não está disponível.", statusCode: StatusCodes.Status409Conflict);
 
             var ocupacaoMaxima = await ObterOcupacaoMaximaAsync(
                 alojamento.Id, dto.DataEntrada, dto.DataSaida, cancellationToken);
 
             if (ocupacaoMaxima + linhaPedido.Quantidade > alojamento.QuantidadeDisponivel)
-                return Conflict(new { mensagem = $"Não existe disponibilidade suficiente para '{alojamento.Nome}' nas datas selecionadas." });
+                return Problem(detail: $"Não existe disponibilidade suficiente para '{alojamento.Nome}' nas datas selecionadas.", statusCode: StatusCodes.Status409Conflict);
 
             total += alojamento.PrecoPorNoite * noites * linhaPedido.Quantidade;
 
@@ -140,9 +140,9 @@ public class ReservasMyHotelsController(AppDbContext db) : ControllerBase
         var reserva = await db.Reservas.SingleOrDefaultAsync(
             r => r.Id == id && r.ClienteId == clienteId, cancellationToken);
 
-        if (reserva is null) return NotFound(new { mensagem = "Reserva não encontrada." });
+        if (reserva is null) return Problem(detail: "Reserva não encontrada.", statusCode: StatusCodes.Status404NotFound);
         if (reserva.Estado != EstadoReserva.AguardaPagamento)
-            return Conflict(new { mensagem = "Esta reserva não está pendente de pagamento." });
+            return Problem(detail: "Esta reserva não está pendente de pagamento.", statusCode: StatusCodes.Status409Conflict);
 
         // O pagamento deixa a reserva no estado Paga. A confirmação é uma operação
         // distinta, realizada na aplicação de gestão pelo funcionário/administrador.

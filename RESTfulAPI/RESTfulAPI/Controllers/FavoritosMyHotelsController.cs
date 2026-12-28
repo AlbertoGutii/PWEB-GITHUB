@@ -60,7 +60,7 @@ public class FavoritosMyHotelsController(AppDbContext db) : ControllerBase
         if (userId is null) return Unauthorized();
         var existe = await db.Alojamentos.AnyAsync(a => a.Id == alojamentoId &&
             a.DisponivelParaReserva && a.Hotel.Ativo && a.Categoria.Ativa, ct);
-        if (!existe) return NotFound(new { mensagem = "O alojamento não existe ou não está disponível." });
+        if (!existe) return Problem(detail: "O alojamento não existe ou não está disponível.", statusCode: StatusCodes.Status404NotFound);
         var ids = await LerIdsAsync(userId, ct);
         if (ids.Add(alojamentoId)) await GuardarIdsAsync(userId, ids, ct);
         return Ok(ids.Order().ToList());

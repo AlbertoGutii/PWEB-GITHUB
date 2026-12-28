@@ -1,4 +1,7 @@
 @page "/"
+@attribute [Authorize(Roles = "Admin,Gestor")]
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
 @using Microsoft.EntityFrameworkCore
 @using GestaoMyHotel.Entities
 @inject IDbContextFactory<ApplicationDbContext> DbFactory
@@ -35,7 +38,7 @@
         totalHoteis = await db.Hoteis.CountAsync(h => h.Ativo);
         totalAlojamentos = await db.Alojamentos.CountAsync(a => a.DisponivelParaReserva);
         totalReservas = await db.Reservas.CountAsync();
-        totalClientes = await db.Users.CountAsync(u => u.Estado == EstadoUtilizador.Activo);
+        totalClientes = (await UserManager.GetUsersInRoleAsync("Cliente")).Count;
         aCarregar = false;
     }
 }

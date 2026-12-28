@@ -1,39 +1,122 @@
 @page "/categoriaalojamentos"
+@attribute [Authorize(Roles = "Admin,Gestor")]
 @using Microsoft.EntityFrameworkCore
-@using Microsoft.AspNetCore.Components.QuickGrid
-@using GestaoMyHotel.Entities
-@using GestaoMyHotel.Data
-@implements IAsyncDisposable
-@inject IDbContextFactory<GestaoMyHotel.Data.ApplicationDbContext> DbFactory
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
 
-<PageTitle>Index</PageTitle>
+<PageTitle>Categorias | MyHotels</PageTitle>
 
-<h1>Index</h1>
+<h1>Categorias de alojamento</h1>
 
 <p>
     <a href="categoriaalojamentos/create" title="Novo registo"><img src="/img/novo.png" style="height:50px" alt="Novo registo" /></a>
 </p>
 
-<QuickGrid Class="table" Items="context.CategoriasAlojamento">
-    <PropertyColumn Property="categoriaalojamento => categoriaalojamento.Nome" />
-    <PropertyColumn Property="categoriaalojamento => categoriaalojamento.Descricao" />
-    <PropertyColumn Property="categoriaalojamento => categoriaalojamento.Ordem" />
-    <PropertyColumn Property="categoriaalojamento => categoriaalojamento.Ativa" />
+<div class="row g-2 mb-3">
+    <div class="col-md-4">
+        <label class="form-label" for="pesquisa">Nome</label>
+        <input id="pesquisa" class="form-control" @bind="pesquisa" @bind:after="FiltrarAsync" />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="estado">Estado</label>
+        <select id="estado" class="form-select" @bind="estado" @bind:after="FiltrarAsync">
+            <option value="">Todas</option>
+            <option value="sim">Ativas</option>
+            <option value="nao">Inativas</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="ordem">Ordenar por</label>
+        <select id="ordem" class="form-select" @bind="ordem" @bind:after="FiltrarAsync">
+            <option value="ordem">Ordem de apresentação</option>
+            <option value="nome">Nome (A-Z)</option>
+            <option value="nome-desc">Nome (Z-A)</option>
+        </select>
+    </div>
+</div>
 
-    <TemplateColumn Context="categoriaalojamento">
-        <a href="@($"categoriaalojamentos/edit?id={categoriaalojamento.Id}")" title="Editar"><img src="/img/editicon.png" style="height:30px" alt="Editar" /></a> |
-        <a href="@($"categoriaalojamentos/details?id={categoriaalojamento.Id}")" title="Detalhes"><img src="/img/detailsicon.png" style="height:30px" alt="Detalhes" /></a> |
-        <a href="@($"categoriaalojamentos/delete?id={categoriaalojamento.Id}")" title="Apagar"><img src="/img/deleteicon.png" style="height:30px" alt="Apagar" /></a>
-    </TemplateColumn>
-</QuickGrid>
+@if (sucesso is not null) { <div class="alert alert-success">@sucesso</div> }
+
+@if (categorias is null)
+{
+    <p><em>A carregar...</em></p>
+}
+else if (categorias.Count == 0)
+{
+    <div class="alert alert-info">Não existem categorias com estes critérios.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Nome</th><th>Descrição</th><th>Ordem</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var c in categorias)
+                {
+                    <tr @key="c.Id">
+                        <td>@c.Nome</td>
+                        <td>@c.Descricao</td>
+                        <td>@c.Ordem</td>
+                        <td>
+                            @if (c.Ativa) { <span class="badge text-bg-success">Ativa</span> }
+                            else { <span class="badge text-bg-secondary">Inativa</span> }
+                        </td>
+                        <td class="text-nowrap">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => AlternarAsync(c.Id)">@(c.Ativa ? "Inativar" : "Ativar")</button>
+                            <a href="@($"categoriaalojamentos/edit?id={c.Id}")" title="Editar"><img src="/img/editicon.png" style="height:30px" alt="Editar" /></a>
+                            <a href="@($"categoriaalojamentos/details?id={c.Id}")" title="Detalhes"><img src="/img/detailsicon.png" style="height:30px" alt="Detalhes" /></a>
+                            <a href="@($"categoriaalojamentos/delete?id={c.Id}")" title="Apagar"><img src="/img/deleteicon.png" style="height:30px" alt="Apagar" /></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <Paginacao Pagina="pagina" Total="total" PorPagina="PorPagina" OnMudar="MudarPaginaAsync" />
+}
 
 @code {
-    private ApplicationDbContext context = default!;
+    private const int PorPagina = 5;
+    private List<CategoriaAlojamento>? categorias;
+    private string pesquisa = "", estado = "", ordem = "ordem";
+    private int total, pagina = 1;
+    private string? sucesso;
 
-    protected override void OnInitialized()
+    protected override Task OnInitializedAsync() => CarregarAsync();
+
+    private Task FiltrarAsync() { pagina = 1; sucesso = null; return CarregarAsync(); }
+    private Task MudarPaginaAsync(int nova) { pagina = nova; return CarregarAsync(); }
+
+    private async Task CarregarAsync()
     {
-        context = DbFactory.CreateDbContext();
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var q = db.CategoriasAlojamento.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(pesquisa)) q = q.Where(c => c.Nome.Contains(pesquisa));
+        if (estado != "")
+        {
+            var ativa = estado == "sim";
+            q = q.Where(c => c.Ativa == ativa);
+        }
+
+        total = await q.CountAsync();
+        pagina = Math.Clamp(pagina, 1, Math.Max(1, (total + PorPagina - 1) / PorPagina));
+
+        var ordenada = ordem switch
+        {
+            "nome" => q.OrderBy(c => c.Nome),
+            "nome-desc" => q.OrderByDescending(c => c.Nome),
+            _ => q.OrderBy(c => c.Ordem)
+        };
+        categorias = await ordenada.ThenBy(c => c.Id).Skip((pagina - 1) * PorPagina).Take(PorPagina).ToListAsync();
     }
 
-    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+    private async Task AlternarAsync(int id)
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var atual = await db.CategoriasAlojamento.FirstOrDefaultAsync(c => c.Id == id);
+        if (atual is null) return;
+        atual.Ativa = !atual.Ativa;
+        await db.SaveChangesAsync();
+        sucesso = $"{atual.Nome}: {(atual.Ativa ? "ativada" : "inativada")}.";
+        await CarregarAsync();
+    }
 }

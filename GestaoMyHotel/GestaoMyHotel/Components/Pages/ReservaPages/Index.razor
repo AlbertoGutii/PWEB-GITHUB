@@ -20,6 +20,24 @@
         </select>
     </div>
 
+    <div class="row g-2 mb-3">
+        <div class="col-md-4">
+            <label class="form-label" for="pesquisa">Número ou cliente</label>
+            <input id="pesquisa" class="form-control" @bind="pesquisa" @bind:after="CarregarAsync" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="hotel">Hotel</label>
+            <select id="hotel" class="form-select" @bind="filtroHotel" @bind:after="CarregarAsync">
+                <option value="">Todos</option>
+                @foreach (var h in hoteis) { <option value="@h">@h</option> }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="desde">Entrada a partir de</label>
+            <InputDate id="desde" class="form-control" TValue="DateOnly?" Value="desde" ValueExpression="() => desde" ValueChanged="MudarDesdeAsync" />
+        </div>
+    </div>
+
     @if (sucesso is not null)
     {
         <div class="alert alert-success">@sucesso</div>
@@ -80,6 +98,18 @@
                             </td>
                             <td>
                                 <div class="d-flex flex-column align-items-start gap-2">
+                                    @if (r.Estado == EstadoReserva.AguardaPagamento)
+                                    {
+                                        <button class="btn btn-sm btn-primary"
+                                                disabled="@aProcessar.Contains(r.Id)"
+                                                @onclick="() => SimularPagamentoAsync(r)">
+                                            Registar pagamento
+                                        </button>
+                                    }
+                                    @if (r.DataPagamento is not null)
+                                    {
+                                        <span class="small text-muted">Pagamento: @r.ReferenciaPagamento</span>
+                                    }
                                     @if (r.Estado == EstadoReserva.Paga)
                                     {
                                         <button class="btn btn-sm btn-success"
@@ -130,6 +160,9 @@
     private List<Reserva>? reservas;
     private readonly HashSet<int> aProcessar = [];
     private string filtroEstado = "";
+    private string pesquisa = "", filtroHotel = "";
+    private DateOnly? desde;
+    private List<string> hoteis = [];
     private string? sucesso, erro;
 
     protected override Task OnInitializedAsync() => CarregarAsync();
@@ -142,6 +175,14 @@
         if (filtroEstado != "")
             q = q.Where(r => r.Estado == filtroEstado);
 
+        if (!string.IsNullOrWhiteSpace(pesquisa))
+            q = q.Where(r => r.Numero.Contains(pesquisa) || r.NomeCliente.Contains(pesquisa) || r.EmailCliente.Contains(pesquisa));
+        if (filtroHotel != "")
+            q = q.Where(r => r.Linhas.Any(l => l.NomeHotel == filtroHotel));
+        if (desde is { } inicio)
+            q = q.Where(r => r.DataEntrada >= inicio);
+
+        hoteis = await db.LinhasReserva.Select(l => l.NomeHotel).Distinct().OrderBy(n => n).ToListAsync();
         reservas = await q.OrderByDescending(r => r.DataCriacao).ToListAsync();
     }
 
@@ -227,6 +268,49 @@
         catch (Exception ex)
         {
             erro = "Não foi possível emitir os documentos: " + ex.Message;
+        }
+        finally
+        {
+            aProcessar.Remove(r.Id);
+            await CarregarAsync();
+        }
+    }
+
+    private Task MudarDesdeAsync(DateOnly? valor)
+    {
+        desde = valor;
+        return CarregarAsync();
+    }
+
+    // Pagamento simulado registado pela gestão (por exemplo, pago na receção).
+    private async Task SimularPagamentoAsync(Reserva r)
+    {
+        if (!aProcessar.Add(r.Id))
+            return;
+
+        erro = null;
+        sucesso = null;
+
+        try
+        {
+            await using var db = await DbFactory.CreateDbContextAsync();
+            var atual = await db.Reservas.SingleOrDefaultAsync(x => x.Id == r.Id);
+
+            if (atual is null || atual.Estado != EstadoReserva.AguardaPagamento)
+            {
+                erro = "Esta reserva não está a aguardar pagamento.";
+                return;
+            }
+
+            atual.Estado = EstadoReserva.Paga;
+            atual.DataPagamento = DateTime.UtcNow;
+            atual.ReferenciaPagamento = "SIM-GESTAO-" + Guid.NewGuid().ToString("N")[..10].ToUpperInvariant();
+            await db.SaveChangesAsync();
+            sucesso = $"Pagamento da reserva {atual.Numero} registado.";
+        }
+        catch (Exception ex)
+        {
+            erro = "Não foi possível registar o pagamento: " + ex.Message;
         }
         finally
         {

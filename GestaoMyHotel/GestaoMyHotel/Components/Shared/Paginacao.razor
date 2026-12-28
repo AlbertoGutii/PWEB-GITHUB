@@ -1,0 +1,16 @@
+@* Navegação entre páginas, usada nas listagens da gestão. *@
+<div class="d-flex align-items-center gap-2 my-3">
+    <button type="button" class="btn btn-outline-secondary btn-sm" disabled="@(Pagina <= 1)" @onclick="() => IrAsync(Pagina - 1)">Anterior</button>
+    <span>Página @Pagina de @TotalPaginas (@Total registo(s))</span>
+    <button type="button" class="btn btn-outline-secondary btn-sm" disabled="@(Pagina >= TotalPaginas)" @onclick="() => IrAsync(Pagina + 1)">Seguinte</button>
+</div>
+
+@code {
+    [Parameter] public int Pagina { get; set; } = 1;
+    [Parameter] public int Total { get; set; }
+    [Parameter] public int PorPagina { get; set; } = 5;
+    [Parameter] public EventCallback<int> OnMudar { get; set; }
+
+    private int TotalPaginas => Math.Max(1, (int)Math.Ceiling(Total / (double)PorPagina));
+    private Task IrAsync(int pagina) => OnMudar.InvokeAsync(pagina);
+}

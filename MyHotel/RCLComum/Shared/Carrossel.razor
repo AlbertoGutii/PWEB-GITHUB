@@ -37,7 +37,7 @@
             <div class="carrossel-pista">
                 @foreach (var item in Rodados)
                 {
-                    <div class="carrossel-item">@ItemTemplate(item)</div>
+                    <div class="carrossel-item" @key="item">@ItemTemplate(item)</div>
                 }
             </div>
 

@@ -1,4 +1,5 @@
 @page "/categoriaalojamentos/delete"
+@attribute [Authorize(Roles = "Admin,Gestor")]
 @using Microsoft.EntityFrameworkCore
 @using GestaoMyHotel.Entities
 @inject IDbContextFactory<GestaoMyHotel.Data.ApplicationDbContext> DbFactory
@@ -33,8 +34,12 @@
             <dt class="col-sm-2">Ativa</dt>
             <dd class="col-sm-10">@categoriaalojamento.Ativa</dd>
         </dl>
+        @if (bloqueado)
+        {
+            <div class="alert alert-warning">Esta categoria tem alojamentos associados e não pode ser apagada. Pode inativá-la na listagem.</div>
+        }
         <EditForm method="post" Model="categoriaalojamento" OnValidSubmit="DeleteCategoriaAlojamento" FormName="delete" Enhance>
-            <button type="submit" class="btn btn-danger" title="Apagar" disabled="@(categoriaalojamento is null)"><img src="/img/deleteicon.png" style="height:30px" alt="Apagar" /></button> |
+            <button type="submit" class="btn btn-danger" title="Apagar" disabled="@(categoriaalojamento is null || bloqueado)"><img src="/img/deleteicon.png" style="height:30px" alt="Apagar" /></button> |
             <a href="/categoriaalojamentos" title="Voltar à lista"><img src="/img/backicon.png" style="height:30px" alt="Voltar" /></a>
         </EditForm>
     }
@@ -46,6 +51,8 @@
     [SupplyParameterFromQuery]
     private int Id { get; set; }
 
+    private bool bloqueado;
+
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
@@ -55,11 +62,19 @@
         {
             NavigationManager.NavigateTo("notfound");
         }
+
+        bloqueado = await context.Alojamentos.AnyAsync(a => a.CategoriaAlojamentoId == Id);
     }
 
     private async Task DeleteCategoriaAlojamento()
     {
         using var context = DbFactory.CreateDbContext();
+        // Volta a verificar no momento de apagar.
+        if (await context.Alojamentos.AnyAsync(a => a.CategoriaAlojamentoId == Id))
+        {
+            bloqueado = true;
+            return;
+        }
         context.CategoriasAlojamento.Remove(categoriaalojamento!);
         await context.SaveChangesAsync();
         NavigationManager.NavigateTo("/categoriaalojamentos");

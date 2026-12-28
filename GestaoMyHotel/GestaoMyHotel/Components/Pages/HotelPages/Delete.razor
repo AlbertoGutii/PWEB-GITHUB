@@ -1,4 +1,5 @@
 @page "/hotels/delete"
+@attribute [Authorize(Roles = "Admin,Gestor")]
 @using Microsoft.EntityFrameworkCore
 @using GestaoMyHotel.Entities
 @inject IDbContextFactory<GestaoMyHotel.Data.ApplicationDbContext> DbFactory
@@ -41,8 +42,12 @@
             <dt class="col-sm-2">Ativo</dt>
             <dd class="col-sm-10">@hotel.Ativo</dd>
         </dl>
+        @if (bloqueado)
+        {
+            <div class="alert alert-warning">Este hotel tem alojamentos associados e não pode ser apagado. Pode inativá-lo na edição.</div>
+        }
         <EditForm method="post" Model="hotel" OnValidSubmit="DeleteHotel" FormName="delete" Enhance>
-            <button type="submit" class="btn btn-danger" title="Apagar" disabled="@(hotel is null)"><img src="/img/deleteicon.png" style="height:30px" alt="Apagar" /></button> |
+            <button type="submit" class="btn btn-danger" title="Apagar" disabled="@(hotel is null || bloqueado)"><img src="/img/deleteicon.png" style="height:30px" alt="Apagar" /></button> |
             <a href="/hotels" title="Voltar à lista"><img src="/img/backicon.png" style="height:30px" alt="Voltar" /></a>
         </EditForm>
     }
@@ -54,6 +59,8 @@
     [SupplyParameterFromQuery]
     private int Id { get; set; }
 
+    private bool bloqueado;
+
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
@@ -63,11 +70,19 @@
         {
             NavigationManager.NavigateTo("notfound");
         }
+
+        bloqueado = await context.Alojamentos.AnyAsync(a => a.HotelId == Id);
     }
 
     private async Task DeleteHotel()
     {
         using var context = DbFactory.CreateDbContext();
+        // Volta a verificar no momento de apagar.
+        if (await context.Alojamentos.AnyAsync(a => a.HotelId == Id))
+        {
+            bloqueado = true;
+            return;
+        }
         context.Hoteis.Remove(hotel!);
         await context.SaveChangesAsync();
         NavigationManager.NavigateTo("/hotels");
