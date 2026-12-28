@@ -70,8 +70,58 @@ public static class Inicializacao
                 // O Identity guarda o hash da palavra-passe, não o texto original.
                 await userManager.CreateAsync(defaultUser, "Is3C..00");
                 // Dá-lhe o role Admin: uma linha na tabela AspNetUserRoles.
-                await userManager.AddToRoleAsync(defaultUser, "Admin");
+                var atribuicaoAdmin = await userManager.AddToRoleAsync(defaultUser, "Admin");
+                if (!atribuicaoAdmin.Succeeded)
+                    throw new InvalidOperationException("Não foi possível atribuir o perfil Admin: " +
+                        string.Join("; ", atribuicaoAdmin.Errors.Select(e => e.Description)));
             }
+        }
+
+        // Contas de demonstração: ambas começam pendentes para permitir testar a aprovação.
+        await CriaContaDemonstracaoAsync(
+            userManager, "cliente@localhost.com", "Cliente", "Demonstração", "Cliente");
+        await CriaContaDemonstracaoAsync(
+            userManager, "funcionario@localhost.com", "Funcionário", "Demonstração", "Gestor");
+    }
+
+    // Cria uma conta de demonstração apenas se ainda não existir e garante o respetivo perfil.
+    // O estado Pendente permite testar o fluxo de aprovação sem bloquear a conta por falta de email.
+    private static async Task CriaContaDemonstracaoAsync(
+        UserManager<ApplicationUser> userManager,
+        string email,
+        string nome,
+        string apelido,
+        string perfil)
+    {
+        var utilizador = await userManager.FindByEmailAsync(email);
+
+        if (utilizador is null)
+        {
+            utilizador = new ApplicationUser
+            {
+                UserName = email,
+                Email = email,
+                Nome = nome,
+                Apelido = apelido,
+                Estado = EstadoUtilizador.Pendente,
+                EmailConfirmed = true,
+                PhoneNumberConfirmed = true
+            };
+
+            var criacao = await userManager.CreateAsync(utilizador, "Is3C..00");
+            if (!criacao.Succeeded)
+                throw new InvalidOperationException(
+                    $"Não foi possível criar a conta de demonstração {email}: " +
+                    string.Join("; ", criacao.Errors.Select(e => e.Description)));
+        }
+
+        if (!await userManager.IsInRoleAsync(utilizador, perfil))
+        {
+            var atribuicao = await userManager.AddToRoleAsync(utilizador, perfil);
+            if (!atribuicao.Succeeded)
+                throw new InvalidOperationException(
+                    $"Não foi possível atribuir o perfil {perfil} a {email}: " +
+                    string.Join("; ", atribuicao.Errors.Select(e => e.Description)));
         }
     }
 

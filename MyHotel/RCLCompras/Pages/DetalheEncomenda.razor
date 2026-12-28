@@ -1,7 +1,0 @@
-@page "/encomendas/{Id:int}"
-@attribute [Authorize]
-@inject NavigationManager Navegacao
-@code {
-    [Parameter] public int Id { get; set; }
-    protected override void OnInitialized() => Navegacao.NavigateTo("/reservas", replace: true);
-}
