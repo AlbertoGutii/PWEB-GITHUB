@@ -1,49 +1,41 @@
-﻿using GestaoMyHotel.Entities;
+using GestaoMyHotel.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Hosting;
 
 namespace GestaoMyHotel.Data;
 
-// Cria os dados sem os quais a aplicação não se consegue usar:
-// os três roles e um utilizador administrador.
-// A classe é static: não guarda dados nem se criam objetos dela. Serve só para
-// arrumar o método abaixo, que o Program.cs chama em cada arranque da aplicação.
+// Inicializa os perfis, as contas de demonstração e os dados de catálogo.
+// A execução é idempotente: os registos existentes são preservados e só se acrescenta o que falta.
 public static class Inicializacao
 {
-    // Recebe os dois serviços do Identity que gerem utilizadores e roles.
-    // Não os cria: é o Program.cs, que chama este método, que os entrega.
-    // É async porque cada operação vai à base de dados; o await liberta a thread
-    // enquanto se espera pela resposta.
-    public static async Task CriaDadosIniciais(UserManager<ApplicationUser> userManager,
+    private const string PalavraPasseDemonstracao = "Is3C..00";
+
+    public static async Task CriaDadosIniciais(
+        UserManager<ApplicationUser> userManager,
         RoleManager<IdentityRole> roleManager)
     {
-        // Os roles por omissão: os três perfis de utilizador da aplicação
         string[] roles = ["Admin", "Gestor", "Cliente"];
 
-        // Perfis definidos para a plataforma: administração, funcionários e clientes.
         foreach (var role in roles)
         {
-            // Só cria o role se ainda não existir. Este método corre em todos
-            // os arranques e não pode criar os mesmos dados duas vezes.
             if (!await roleManager.RoleExistsAsync(role))
             {
-                IdentityRole roleRole = new IdentityRole(role);
-                await roleManager.CreateAsync(roleRole);
+                var resultado = await roleManager.CreateAsync(new IdentityRole(role));
+                if (!resultado.Succeeded)
+                    throw new InvalidOperationException(
+                        $"Não foi possível criar o perfil {role}: " +
+                        string.Join("; ", resultado.Errors.Select(e => e.Description)));
             }
         }
 
-        // O utilizador por omissão: o administrador.
-        // Aqui é só um objeto em memória; ainda nada foi gravado.
-        var defaultUser = new ApplicationUser
-        {
-            UserName = "admin@localhost.com",
-            Email = "admin@localhost.com",
-            Nome = "Administrador",
-            Apelido = "Local",
-            // Extra da ficha 5: a morada é um objeto Morada, gravado na tabela Moradas.
-            // O EF Core grava primeiro a morada e põe o seu Id em MoradaId.
-            morada = new Morada
+        // Conta de administração utilizada na demonstração e na primeira configuração.
+        await CriaContaDemonstracaoAsync(
+            userManager,
+            "8b053feb-74fb-4678-aaab-49f78b40709e",
+            "admin@localhost.com", "Administrador", "Local",
+            EstadoUtilizador.Activo, "Admin",
+            new Morada
             {
                 Rua = "Rua Pedro Nunes",
                 Localidade = "Quinta da Nora",
@@ -51,47 +43,68 @@ public static class Inicializacao
                 CodigoPostal = "3030-199",
                 Pais = "Portugal"
             },
-            // Extra da ficha 5: o administrador já está aprovado. Sem esta linha ficava
-            // com o valor por omissão, Pendente, como qualquer utilizador acabado de registar.
-            Estado = EstadoUtilizador.Activo,
-            // Conta já confirmada: o administrador entra logo, mesmo que o Program.cs
-            // volte a exigir confirmação (RequireConfirmedAccount = true).
-            EmailConfirmed = true,
-            PhoneNumberConfirmed = true
-        };
-        // Confirma que nenhum utilizador já gravado tem o Id deste objeto novo.
-        if (userManager.Users.All(u => u.Id != defaultUser.Id))
-        {
-            // Só cria o administrador se ainda não houver ninguém com este email.
-            var user = await userManager.FindByEmailAsync(defaultUser.Email);
-            if (user == null)
-            {
-                // Grava o utilizador administrador com a palavra-passe usada no projeto de base.
-                // O Identity guarda o hash da palavra-passe, não o texto original.
-                await userManager.CreateAsync(defaultUser, "Is3C..00");
-                // Dá-lhe o role Admin: uma linha na tabela AspNetUserRoles.
-                var atribuicaoAdmin = await userManager.AddToRoleAsync(defaultUser, "Admin");
-                if (!atribuicaoAdmin.Succeeded)
-                    throw new InvalidOperationException("Não foi possível atribuir o perfil Admin: " +
-                        string.Join("; ", atribuicaoAdmin.Errors.Select(e => e.Description)));
-            }
-        }
+            "910000001", 200000004,
+            new DateTime(2026, 12, 1, 10, 0, 0, DateTimeKind.Utc));
 
-        // Contas de demonstração: ambas começam pendentes para permitir testar a aprovação.
+        // Contas presentes no conjunto de demonstração do ficheiro SQL.
         await CriaContaDemonstracaoAsync(
-            userManager, "cliente@localhost.com", "Cliente", "Demonstração", "Cliente");
+            userManager, "ef947aeb-5a8e-4648-87d3-870c38594919",
+            "gestor@myhotels.pt", "Gonçalo", "Gestor",
+            EstadoUtilizador.Activo, "Gestor",
+            new Morada { Rua = "Rua da Sofia 10", Localidade = "Baixa", Cidade = "Coimbra", CodigoPostal = "3000-389", Pais = "Portugal" },
+            "910000002", 200011111,
+            new DateTime(2026, 12, 2, 10, 0, 0, DateTimeKind.Utc));
+
         await CriaContaDemonstracaoAsync(
-            userManager, "funcionario@localhost.com", "Funcionário", "Demonstração", "Gestor");
+            userManager, "77513c9e-6e32-4c1e-95e7-67aa5b3bfe06",
+            "cliente@myhotels.pt", "Ana", "Silva",
+            EstadoUtilizador.Activo, "Cliente",
+            new Morada { Rua = "Rua de Santa Catarina 50", Localidade = "Bonfim", Cidade = "Porto", CodigoPostal = "4000-442", Pais = "Portugal" },
+            "910000003", 200022229,
+            new DateTime(2026, 12, 3, 10, 0, 0, DateTimeKind.Utc));
+
+        await CriaContaDemonstracaoAsync(
+            userManager, "697fc63f-f8da-4a4e-9a1f-44025647c997",
+            "cliente2@myhotels.pt", "Bruno", "Costa",
+            EstadoUtilizador.Activo, "Cliente",
+            new Morada { Rua = "Rua Augusta 20", Localidade = "Baixa", Cidade = "Lisboa", CodigoPostal = "1100-053", Pais = "Portugal" },
+            "910000004", 200033336,
+            new DateTime(2026, 12, 4, 10, 0, 0, DateTimeKind.Utc));
+
+        await CriaContaDemonstracaoAsync(
+            userManager, "3b3ce955-f3e2-4f4a-af3d-453b8ac431d3",
+            "pendente@myhotels.pt", "Carla", "Santos",
+            EstadoUtilizador.Pendente, "Cliente",
+            new Morada { Rua = "Avenida Central 5", Localidade = "São José", Cidade = "Braga", CodigoPostal = "4710-229", Pais = "Portugal" },
+            "910000005", 200044443,
+            new DateTime(2026, 12, 5, 10, 0, 0, DateTimeKind.Utc));
+
+        // Contas adicionais para demonstrar a aprovação de novos registos de cliente e funcionário.
+        await CriaContaDemonstracaoAsync(
+            userManager, "b84b4c52-93b1-4bd0-8d16-0b7f86e0f101",
+            "cliente@localhost.com", "Cliente", "Demonstração",
+            EstadoUtilizador.Pendente, "Cliente", null, null, null, null);
+
+        await CriaContaDemonstracaoAsync(
+            userManager, "b84b4c52-93b1-4bd0-8d16-0b7f86e0f102",
+            "funcionario@localhost.com", "Funcionário", "Demonstração",
+            EstadoUtilizador.Pendente, "Gestor", null, null, null, null);
     }
 
-    // Cria uma conta de demonstração apenas se ainda não existir e garante o respetivo perfil.
-    // O estado Pendente permite testar o fluxo de aprovação sem bloquear a conta por falta de email.
+    // Cria uma conta com identificador estável para que as reservas de demonstração
+    // possam relacionar-se sempre com o mesmo cliente. Nunca altera uma conta existente.
     private static async Task CriaContaDemonstracaoAsync(
         UserManager<ApplicationUser> userManager,
+        string id,
         string email,
         string nome,
         string apelido,
-        string perfil)
+        string estado,
+        string perfil,
+        Morada? morada,
+        string? telemovel,
+        long? nif,
+        DateTime? dataRegisto)
     {
         var utilizador = await userManager.FindByEmailAsync(email);
 
@@ -99,16 +112,21 @@ public static class Inicializacao
         {
             utilizador = new ApplicationUser
             {
+                Id = id,
                 UserName = email,
                 Email = email,
                 Nome = nome,
                 Apelido = apelido,
-                Estado = EstadoUtilizador.Pendente,
+                Estado = estado,
+                morada = morada,
+                Telemovel = telemovel,
+                NIF = nif,
+                DataRegisto = dataRegisto ?? DateTime.UtcNow,
                 EmailConfirmed = true,
                 PhoneNumberConfirmed = true
             };
 
-            var criacao = await userManager.CreateAsync(utilizador, "Is3C..00");
+            var criacao = await userManager.CreateAsync(utilizador, PalavraPasseDemonstracao);
             if (!criacao.Succeeded)
                 throw new InvalidOperationException(
                     $"Não foi possível criar a conta de demonstração {email}: " +
@@ -125,165 +143,219 @@ public static class Inicializacao
         }
     }
 
-    // Dados iniciais de demonstração para a plataforma MyHotels.
-    // Só são inseridos quando ainda não existem hotéis.
-    public static async Task CriaDadosExemplo(ApplicationDbContext context, IWebHostEnvironment environment)
+    // Insere os dados do catálogo que ainda não existem, sem substituir alterações
+    // feitas posteriormente através da área de gestão.
+    public static async Task CriaDadosExemplo(
+        ApplicationDbContext context,
+        IWebHostEnvironment environment)
     {
-        // Se os dados de demonstração já existem, completa apenas as imagens em falta.
-        // Nunca substitui uma fotografia que tenha sido carregada posteriormente pela gestão.
-        if (await context.Hoteis.AnyAsync())
+        var pastaImagens = Path.Combine(environment.ContentRootPath, "wwwroot", "img", "seed");
+
+        var categorias = new Dictionary<string, CategoriaAlojamento>();
+        var dadosCategorias = new[]
         {
-            await CompletaImagensDadosExemplo(context, environment);
+            new CategoriaAlojamento { Nome = "Quartos", Descricao = "Quartos confortáveis para estadias curtas.", Ordem = 1, Ativa = true },
+            new CategoriaAlojamento { Nome = "Suites", Descricao = "Alojamentos espaçosos com comodidades adicionais.", Ordem = 2, Ativa = true },
+            new CategoriaAlojamento { Nome = "Apartamentos", Descricao = "Apartamentos equipados para estadias independentes.", Ordem = 3, Ativa = true },
+            new CategoriaAlojamento { Nome = "Estúdios", Descricao = "Categoria inativa, usada para demonstrar a gestão.", Ordem = 4, Ativa = false }
+        };
+
+        foreach (var dados in dadosCategorias)
+        {
+            var categoria = await context.CategoriasAlojamento
+                .FirstOrDefaultAsync(c => c.Nome == dados.Nome);
+            if (categoria is null)
+            {
+                context.CategoriasAlojamento.Add(dados);
+                categoria = dados;
+            }
+            categorias[dados.Nome] = categoria;
+        }
+        await context.SaveChangesAsync();
+
+        var hoteis = new Dictionary<string, Hotel>();
+        var dadosHoteis = new[]
+        {
+            new Hotel { Nome = "Hotel Mondego", Localidade = "Coimbra", Morada = "Largo das Ameias, Coimbra", Descricao = "Uma estadia acolhedora no centro histórico de Coimbra.", UrlImagem = "mondego.jpg", Ativo = true },
+            new Hotel { Nome = "Porto Riverside Hotel", Localidade = "Porto", Morada = "Cais da Ribeira, Porto", Descricao = "Desfrute da cidade junto ao rio Douro.", UrlImagem = "porto-riverside-hotel.jpg", Ativo = true },
+            new Hotel { Nome = "Lisboa Garden Stay", Localidade = "Lisboa", Morada = "Avenida da Liberdade, Lisboa", Descricao = "Conforto e tranquilidade no coração de Lisboa.", UrlImagem = "lisboa-garden-stay.jpg", Ativo = true },
+            new Hotel { Nome = "Aparthotel Braga Centro", Localidade = "Braga", Morada = "Avenida Central, Braga", Descricao = "Unidade temporariamente encerrada para obras.", UrlImagem = "apart-baixa.jpg", Ativo = false }
+        };
+
+        foreach (var dados in dadosHoteis)
+        {
+            var hotel = await context.Hoteis.FirstOrDefaultAsync(h => h.Nome == dados.Nome);
+            if (hotel is null)
+            {
+                hotel = dados;
+                hotel.Imagem = await LerImagemAsync(pastaImagens, dados.UrlImagem!);
+                context.Hoteis.Add(hotel);
+            }
+            else if (hotel.Imagem is null)
+            {
+                hotel.Imagem = await LerImagemAsync(pastaImagens, dados.UrlImagem!);
+                hotel.UrlImagem ??= dados.UrlImagem;
+            }
+            hoteis[dados.Nome] = hotel;
+        }
+        await context.SaveChangesAsync();
+
+        var dadosAlojamentos = new[]
+        {
+            new { Nome = "Quarto Duplo Mondego", Descricao = "Quarto duplo luminoso, com casa de banho privativa e pequeno-almoço opcional.", Preco = 89m, Capacidade = 2, Quantidade = 8, Disponivel = true, Destaque = true, Imagem = "quarto-duplo-mon.jpg", Hotel = "Hotel Mondego", Categoria = "Quartos" },
+            new { Nome = "Suite Universitária", Descricao = "Suite ampla, ideal para uma escapadinha a dois.", Preco = 124m, Capacidade = 2, Quantidade = 3, Disponivel = true, Destaque = true, Imagem = "suite-universitaria.jpg", Hotel = "Hotel Mondego", Categoria = "Suites" },
+            new { Nome = "Quarto Ribeira", Descricao = "Quarto confortável com vista para a zona histórica da Ribeira.", Preco = 109m, Capacidade = 2, Quantidade = 5, Disponivel = true, Destaque = true, Imagem = "quarto-ribeira.jpg", Hotel = "Porto Riverside Hotel", Categoria = "Quartos" },
+            new { Nome = "Suite Douro", Descricao = "Suite com área de estar e vista sobre o rio.", Preco = 159m, Capacidade = 3, Quantidade = 2, Disponivel = true, Destaque = false, Imagem = "suite-douro.jpg", Hotel = "Porto Riverside Hotel", Categoria = "Suites" },
+            new { Nome = "Apartamento Baixa", Descricao = "Apartamento equipado, próximo dos principais pontos de interesse.", Preco = 139m, Capacidade = 4, Quantidade = 4, Disponivel = true, Destaque = true, Imagem = "apart-baixa.jpg", Hotel = "Lisboa Garden Stay", Categoria = "Apartamentos" },
+            new { Nome = "Quarto Jardim", Descricao = "Quarto tranquilo com acesso a um jardim interior.", Preco = 95m, Capacidade = 2, Quantidade = 6, Disponivel = true, Destaque = false, Imagem = "quarto-jardim.jpg", Hotel = "Lisboa Garden Stay", Categoria = "Quartos" },
+            new { Nome = "Apartamento Mondego Familiar", Descricao = "Apartamento em remodelação, ainda não disponível para reserva.", Preco = 149m, Capacidade = 5, Quantidade = 2, Disponivel = false, Destaque = false, Imagem = "apart-baixa.jpg", Hotel = "Hotel Mondego", Categoria = "Apartamentos" },
+            new { Nome = "Apartamento Braga", Descricao = "Apartamento do aparthotel encerrado.", Preco = 99m, Capacidade = 3, Quantidade = 3, Disponivel = false, Destaque = false, Imagem = "quarto-jardim.jpg", Hotel = "Aparthotel Braga Centro", Categoria = "Apartamentos" }
+        };
+
+        foreach (var dados in dadosAlojamentos)
+        {
+            var alojamento = await context.Alojamentos.FirstOrDefaultAsync(a => a.Nome == dados.Nome);
+            if (alojamento is null)
+            {
+                alojamento = new Alojamento
+                {
+                    Nome = dados.Nome,
+                    Descricao = dados.Descricao,
+                    PrecoPorNoite = dados.Preco,
+                    Capacidade = dados.Capacidade,
+                    QuantidadeDisponivel = dados.Quantidade,
+                    DisponivelParaReserva = dados.Disponivel,
+                    EmDestaque = dados.Destaque,
+                    UrlImagem = dados.Imagem,
+                    Imagem = await LerImagemAsync(pastaImagens, dados.Imagem),
+                    Hotel = hoteis[dados.Hotel],
+                    Categoria = categorias[dados.Categoria]
+                };
+                context.Alojamentos.Add(alojamento);
+            }
+            else if (alojamento.Imagem is null)
+            {
+                alojamento.Imagem = await LerImagemAsync(pastaImagens, dados.Imagem);
+                alojamento.UrlImagem ??= dados.Imagem;
+            }
+        }
+        await context.SaveChangesAsync();
+
+        await CriaReservasDemonstracaoAsync(context);
+    }
+
+    // Completa as reservas de exemplo após garantir os clientes e os alojamentos.
+    // Os números fixos tornam a operação segura quando a aplicação arranca repetidamente.
+    private static async Task CriaReservasDemonstracaoAsync(ApplicationDbContext context)
+    {
+        var ana = await context.Users.FirstAsync(u => u.Email == "cliente@myhotels.pt");
+        var bruno = await context.Users.FirstAsync(u => u.Email == "cliente2@myhotels.pt");
+        var alojamentos = await context.Alojamentos
+            .Include(a => a.Hotel)
+            .Include(a => a.Categoria)
+            .ToDictionaryAsync(a => a.Nome);
+
+        await AdicionaReservaSeNaoExistirAsync(context, alojamentos, ana,
+            "MH-DEMO000001", new DateTime(2026, 12, 20, 12, 0, 0, DateTimeKind.Utc),
+            new DateOnly(2027, 2, 5), new DateOnly(2027, 2, 8),
+            EstadoReserva.AguardaPagamento, null, null, null,
+            [("Quarto Duplo Mondego", 1)]);
+
+        await AdicionaReservaSeNaoExistirAsync(context, alojamentos, ana,
+            "MH-DEMO000002", new DateTime(2026, 12, 18, 12, 0, 0, DateTimeKind.Utc),
+            new DateOnly(2027, 1, 15), new DateOnly(2027, 1, 18),
+            EstadoReserva.Paga, new DateTime(2026, 12, 18, 12, 5, 0, DateTimeKind.Utc),
+            "SIM-DEMO00000002", null,
+            [("Quarto Ribeira", 1), ("Suite Douro", 1)]);
+
+        await AdicionaReservaSeNaoExistirAsync(context, alojamentos, bruno,
+            "MH-DEMO000003", new DateTime(2026, 12, 22, 12, 0, 0, DateTimeKind.Utc),
+            new DateOnly(2027, 3, 1), new DateOnly(2027, 3, 4),
+            EstadoReserva.Paga, new DateTime(2026, 12, 22, 12, 5, 0, DateTimeKind.Utc),
+            "SIM-DEMO00000003", null,
+            [("Apartamento Baixa", 2)]);
+
+        await AdicionaReservaSeNaoExistirAsync(context, alojamentos, bruno,
+            "MH-DEMO000004", new DateTime(2026, 12, 15, 12, 0, 0, DateTimeKind.Utc),
+            new DateOnly(2027, 1, 10), new DateOnly(2027, 1, 12),
+            EstadoReserva.Confirmada, new DateTime(2026, 12, 15, 12, 5, 0, DateTimeKind.Utc),
+            "SIM-DEMO00000004", null,
+            [("Suite Universitária", 1)]);
+
+        await AdicionaReservaSeNaoExistirAsync(context, alojamentos, ana,
+            "MH-DEMO000005", new DateTime(2026, 11, 20, 12, 0, 0, DateTimeKind.Utc),
+            new DateOnly(2026, 12, 10), new DateOnly(2026, 12, 13),
+            EstadoReserva.Confirmada, new DateTime(2026, 11, 20, 12, 5, 0, DateTimeKind.Utc),
+            "SIM-DEMO00000005", new DateTime(2026, 11, 20, 15, 0, 0, DateTimeKind.Utc),
+            [("Quarto Jardim", 1)]);
+
+        await AdicionaReservaSeNaoExistirAsync(context, alojamentos, bruno,
+            "MH-DEMO000006", new DateTime(2026, 12, 5, 12, 0, 0, DateTimeKind.Utc),
+            new DateOnly(2027, 1, 20), new DateOnly(2027, 1, 22),
+            EstadoReserva.Rejeitada, null, null, null,
+            [("Suite Douro", 2)]);
+
+        await AdicionaReservaSeNaoExistirAsync(context, alojamentos, ana,
+            "MH-DEMO000007", new DateTime(2026, 12, 2, 12, 0, 0, DateTimeKind.Utc),
+            new DateOnly(2027, 2, 20), new DateOnly(2027, 2, 23),
+            EstadoReserva.Cancelada, null, null, null,
+            [("Apartamento Baixa", 1)]);
+    }
+
+    // Calcula o total a partir dos preços e noites e guarda os dados históricos de cada linha.
+    private static async Task AdicionaReservaSeNaoExistirAsync(
+        ApplicationDbContext context,
+        IReadOnlyDictionary<string, Alojamento> alojamentos,
+        ApplicationUser cliente,
+        string numero,
+        DateTime dataCriacao,
+        DateOnly entrada,
+        DateOnly saida,
+        string estado,
+        DateTime? dataPagamento,
+        string? referenciaPagamento,
+        DateTime? dataExpedicaoDocumentos,
+        (string Nome, int Quantidade)[] itens)
+    {
+        if (await context.Reservas.AnyAsync(r => r.Numero == numero))
             return;
-        }
 
-        var pastaImagens = Path.Combine(environment.ContentRootPath, "wwwroot", "img", "seed");
-
-        var categoriaHotel = new CategoriaAlojamento { Nome = "Quartos", Descricao = "Quartos confortáveis para estadias curtas.", Ordem = 1 };
-        var categoriaSuite = new CategoriaAlojamento { Nome = "Suites", Descricao = "Alojamentos espaçosos com comodidades adicionais.", Ordem = 2 };
-        var categoriaApartamento = new CategoriaAlojamento { Nome = "Apartamentos", Descricao = "Apartamentos equipados para estadias independentes.", Ordem = 3 };
-
-        var hotelCoimbra = new Hotel
+        var noites = saida.DayNumber - entrada.DayNumber;
+        var linhas = itens.Select(item =>
         {
-            Nome = "Hotel Mondego",
-            Localidade = "Coimbra",
-            Morada = "Largo das Ameias, Coimbra",
-            Descricao = "Uma estadia acolhedora no centro histórico de Coimbra.",
-            UrlImagem = "mondego.jpg",
-            Imagem = await LerImagemAsync(pastaImagens, "mondego.jpg"),
-            Ativo = true
-        };
-        var hotelPorto = new Hotel
+            var alojamento = alojamentos[item.Nome];
+            return new LinhaReserva
+            {
+                Alojamento = alojamento,
+                Quantidade = item.Quantidade,
+                PrecoPorNoite = alojamento.PrecoPorNoite,
+                NomeAlojamento = alojamento.Nome,
+                NomeHotel = alojamento.Hotel.Nome,
+                NomeCategoria = alojamento.Categoria.Nome
+            };
+        }).ToList();
+
+        var total = linhas.Sum(l => l.PrecoPorNoite * noites * l.Quantidade);
+        context.Reservas.Add(new Reserva
         {
-            Nome = "Porto Riverside Hotel",
-            Localidade = "Porto",
-            Morada = "Cais da Ribeira, Porto",
-            Descricao = "Desfrute da cidade junto ao rio Douro.",
-            UrlImagem = "porto-riverside-hotel.jpg",
-            Imagem = await LerImagemAsync(pastaImagens, "porto-riverside-hotel.jpg"),
-            Ativo = true
-        };
-        var hotelLisboa = new Hotel
-        {
-            Nome = "Lisboa Garden Stay",
-            Localidade = "Lisboa",
-            Morada = "Avenida da Liberdade, Lisboa",
-            Descricao = "Conforto e tranquilidade no coração de Lisboa.",
-            UrlImagem = "lisboa-garden-stay.jpg",
-            Imagem = await LerImagemAsync(pastaImagens, "lisboa-garden-stay.jpg"),
-            Ativo = true
-        };
-
-        context.CategoriasAlojamento.AddRange(categoriaHotel, categoriaSuite, categoriaApartamento);
-        context.Hoteis.AddRange(hotelCoimbra, hotelPorto, hotelLisboa);
-
-        context.Alojamentos.AddRange(
-            new Alojamento
-            {
-                Nome = "Quarto Duplo Mondego",
-                UrlImagem = "quarto-duplo-mon.jpg",
-                Imagem = await LerImagemAsync(pastaImagens, "quarto-duplo-mon.jpg"),
-                Descricao = "Quarto duplo luminoso, com casa de banho privativa e pequeno-almoço opcional.",
-                PrecoPorNoite = 89m, Capacidade = 2, QuantidadeDisponivel = 8,
-                DisponivelParaReserva = true, EmDestaque = true,
-                Hotel = hotelCoimbra, Categoria = categoriaHotel
-            },
-            new Alojamento
-            {
-                Nome = "Suite Universitária",
-                UrlImagem = "suite-universitaria.jpg",
-                Imagem = await LerImagemAsync(pastaImagens, "suite-universitaria.jpg"),
-                Descricao = "Suite ampla, ideal para uma escapadinha a dois.",
-                PrecoPorNoite = 124m, Capacidade = 2, QuantidadeDisponivel = 3,
-                DisponivelParaReserva = true, EmDestaque = true,
-                Hotel = hotelCoimbra, Categoria = categoriaSuite
-            },
-            new Alojamento
-            {
-                Nome = "Quarto Ribeira",
-                UrlImagem = "quarto-ribeira.jpg",
-                Imagem = await LerImagemAsync(pastaImagens, "quarto-ribeira.jpg"),
-                Descricao = "Quarto confortável com vista para a zona histórica da Ribeira.",
-                PrecoPorNoite = 109m, Capacidade = 2, QuantidadeDisponivel = 5,
-                DisponivelParaReserva = true, EmDestaque = true,
-                Hotel = hotelPorto, Categoria = categoriaHotel
-            },
-            new Alojamento
-            {
-                Nome = "Suite Douro",
-                UrlImagem = "suite-douro.jpg",
-                Imagem = await LerImagemAsync(pastaImagens, "suite-douro.jpg"),
-                Descricao = "Suite com área de estar e vista sobre o rio.",
-                PrecoPorNoite = 159m, Capacidade = 3, QuantidadeDisponivel = 2,
-                DisponivelParaReserva = true, EmDestaque = false,
-                Hotel = hotelPorto, Categoria = categoriaSuite
-            },
-            new Alojamento
-            {
-                Nome = "Apartamento Baixa",
-                UrlImagem = "apart-baixa.jpg",
-                Imagem = await LerImagemAsync(pastaImagens, "apart-baixa.jpg"),
-                Descricao = "Apartamento equipado, próximo dos principais pontos de interesse.",
-                PrecoPorNoite = 139m, Capacidade = 4, QuantidadeDisponivel = 4,
-                DisponivelParaReserva = true, EmDestaque = true,
-                Hotel = hotelLisboa, Categoria = categoriaApartamento
-            },
-            new Alojamento
-            {
-                Nome = "Quarto Jardim",
-                UrlImagem = "quarto-jardim.jpg",
-                Imagem = await LerImagemAsync(pastaImagens, "quarto-jardim.jpg"),
-                Descricao = "Quarto tranquilo com acesso a um jardim interior.",
-                PrecoPorNoite = 95m, Capacidade = 2, QuantidadeDisponivel = 6,
-                DisponivelParaReserva = true, EmDestaque = false,
-                Hotel = hotelLisboa, Categoria = categoriaHotel
-            }
-        );
-
+            Numero = numero,
+            ClienteId = cliente.Id,
+            DataCriacao = dataCriacao,
+            DataEntrada = entrada,
+            DataSaida = saida,
+            Estado = estado,
+            Total = total,
+            DataPagamento = dataPagamento,
+            ReferenciaPagamento = referenciaPagamento,
+            DataExpedicaoDocumentos = dataExpedicaoDocumentos,
+            NomeCliente = $"{cliente.Nome} {cliente.Apelido}".Trim(),
+            EmailCliente = cliente.Email ?? "",
+            Linhas = linhas
+        });
         await context.SaveChangesAsync();
     }
 
-    private static async Task CompletaImagensDadosExemplo(
-        ApplicationDbContext context, IWebHostEnvironment environment)
-    {
-        var pastaImagens = Path.Combine(environment.ContentRootPath, "wwwroot", "img", "seed");
-        var hoteis = new Dictionary<string, string>
-        {
-            ["Hotel Mondego"] = "mondego.jpg",
-            ["Porto Riverside Hotel"] = "porto-riverside-hotel.jpg",
-            ["Lisboa Garden Stay"] = "lisboa-garden-stay.jpg"
-        };
-        var alojamentos = new Dictionary<string, string>
-        {
-            ["Quarto Duplo Mondego"] = "quarto-duplo-mon.jpg",
-            ["Suite Universitária"] = "suite-universitaria.jpg",
-            ["Quarto Ribeira"] = "quarto-ribeira.jpg",
-            ["Suite Douro"] = "suite-douro.jpg",
-            ["Apartamento Baixa"] = "apart-baixa.jpg",
-            ["Quarto Jardim"] = "quarto-jardim.jpg"
-        };
-
-        foreach (var hotel in await context.Hoteis.ToListAsync())
-        {
-            if (hoteis.TryGetValue(hotel.Nome, out var ficheiro) && hotel.Imagem is null)
-            {
-                hotel.Imagem = await LerImagemAsync(pastaImagens, ficheiro);
-                hotel.UrlImagem ??= ficheiro;
-            }
-        }
-
-        foreach (var alojamento in await context.Alojamentos.ToListAsync())
-        {
-            if (alojamentos.TryGetValue(alojamento.Nome, out var ficheiro) && alojamento.Imagem is null)
-            {
-                alojamento.Imagem = await LerImagemAsync(pastaImagens, ficheiro);
-                alojamento.UrlImagem ??= ficheiro;
-            }
-        }
-
-        await context.SaveChangesAsync();
-    }
-
+    // Lê a fotografia original para guardar os bytes na coluna Imagem da base de dados.
     private static async Task<byte[]> LerImagemAsync(string pasta, string ficheiro)
     {
         var caminho = Path.Combine(pasta, ficheiro);

@@ -1,7 +1,8 @@
 .myhotels-home {
-    max-width: 1240px;
+    width: 100%;
+    max-width: 1600px;
     margin: 0 auto;
-    padding: 1.5rem;
+    padding: clamp(1rem, 2vw, 2rem);
     color: #233044;
 }
 
@@ -34,9 +35,7 @@
     text-transform: uppercase;
 }
 
-.myhotels-seccao {
-    margin: 2.5rem 0;
-}
+.myhotels-seccao { margin: 2.5rem 0; }
 
 .myhotels-titulo {
     display: flex;
@@ -52,9 +51,7 @@
     font-weight: 700;
 }
 
-.myhotels-titulo .myhotels-etiqueta {
-    color: #397c78;
-}
+.myhotels-titulo .myhotels-etiqueta { color: #397c78; }
 
 .myhotels-grelha {
     display: grid;
@@ -82,32 +79,11 @@
     letter-spacing: .12em;
 }
 
-.myhotels-imagem img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.myhotels-cartao-corpo {
-    padding: 1.15rem;
-}
-
-.myhotels-cartao-corpo h3 {
-    margin: .25rem 0 .5rem;
-    font-size: 1.25rem;
-    font-weight: 700;
-}
-
-.myhotels-cartao-corpo p {
-    color: #65717e;
-}
-
-.myhotels-local {
-    margin: 0;
-    color: #397c78 !important;
-    font-size: .82rem;
-    font-weight: 600;
-}
+.myhotels-imagem img { width: 100%; height: 100%; object-fit: cover; }
+.myhotels-cartao-corpo { padding: 1.15rem; }
+.myhotels-cartao-corpo h3 { margin: .25rem 0 .5rem; font-size: 1.25rem; font-weight: 700; }
+.myhotels-cartao-corpo p { color: #65717e; }
+.myhotels-local { margin: 0; color: #397c78 !important; font-size: .82rem; font-weight: 600; }
 
 .myhotels-cartao-rodape {
     display: flex;
@@ -137,38 +113,61 @@
     background: #f2f8f5;
 }
 
-.myhotels-destaque .myhotels-etiqueta {
-    color: #397c78;
-}
+.myhotels-destaque .myhotels-etiqueta { color: #397c78; }
+.myhotels-loading { padding: 3rem; text-align: center; }
 
-.myhotels-loading {
-    padding: 3rem;
+/* Os cartões dos hotéis e categorias funcionam como filtros clicáveis dos alojamentos. */
+.myhotels-cartao-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+.myhotels-cartao-link:hover, .myhotels-cartao-link:focus-visible {
+    color: inherit;
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(20,45,50,.13);
+}
+.myhotels-cartao-link:focus-visible { outline: 3px solid #397c78; outline-offset: 3px; }
+
+/* Frisos: ocupam a largura disponível e mantêm cartões com dimensões consistentes. */
+.myhotels-friso { width: 100%; margin: 2rem 0 2.5rem; }
+.myhotels-friso .carrossel { width: 100%; }
+.friso-cartao {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    padding: .6rem;
+    border: 2px solid #e3e9e9;
+    border-radius: 1rem;
+    background: #fff;
+    color: inherit;
     text-align: center;
+    cursor: pointer;
+    box-shadow: 0 5px 16px rgba(20,45,50,.05);
 }
+.friso-cartao.ativo { border-color: var(--cor-primaria); background: #e8f7fa; }
+.friso-cartao:focus-visible { outline: 3px solid #397c78; outline-offset: 1px; }
+.friso-cartao strong { margin-top: .5rem; overflow-wrap: anywhere; }
+.friso-cartao small { color: #65717e; }
+.friso-imagem { display: block; width: 100%; height: 150px; overflow: hidden; border-radius: .65rem; }
+.friso-imagem img { width: 100%; height: 100%; object-fit: cover; }
 
+/* O carrossel de alojamentos mostra menos cartões para manter o texto legível. */
+.friso-alojamentos ::deep .carrossel { --visiveis: 4; }
+@media (min-width: 1500px) {
+    .friso-alojamentos ::deep .carrossel { --visiveis: 5; }
+}
+@media (max-width: 900px) {
+    .friso-alojamentos ::deep .carrossel { --visiveis: 2; }
+    .friso-imagem { height: 120px; }
+}
 @media (max-width: 600px) {
     .myhotels-home { padding: .75rem; }
     .myhotels-hero { padding: 2rem 1.25rem; }
     .myhotels-titulo { align-items: start; flex-direction: column; }
     .myhotels-cartao-rodape { align-items: start; flex-direction: column; }
-}
-
-/* Os cartões de hotel funcionam como atalhos para os alojamentos desse hotel. */
-.myhotels-cartao-link { display: block; color: inherit; text-decoration: none; transition: transform .18s ease, box-shadow .18s ease; }
-.myhotels-cartao-link:hover, .myhotels-cartao-link:focus-visible { color: inherit; transform: translateY(-3px); box-shadow: 0 12px 28px rgba(20,45,50,.13); }
-.myhotels-cartao-link:focus-visible { outline: 3px solid #397c78; outline-offset: 3px; }
-
-/* Frisos deslizantes da página inicial. */
-.myhotels-friso { margin: 2rem 0; }
-.friso-cartao { display: flex; flex-direction: column; width: 100%; height: 100%; padding: .5rem; border: 2px solid #e3e9e9; border-radius: 1rem; background: #fff; color: inherit; text-align: center; cursor: pointer; }
-.friso-cartao.ativo { border-color: var(--cor-primaria); background: #e8f7fa; }
-.friso-cartao:focus-visible { outline: 3px solid #397c78; outline-offset: 1px; }
-.friso-cartao strong { margin-top: .4rem; overflow-wrap: anywhere; }
-.friso-cartao small { color: #65717e; }
-.friso-imagem { display: block; width: 100%; height: 110px; overflow: hidden; border-radius: .65rem; }
-
-@media (max-width: 600px) {
-    .friso-imagem { height: 80px; }
-    /* Os cartões de alojamento têm muita informação: um de cada vez no telemóvel. */
     .friso-alojamentos ::deep .carrossel { --visiveis: 1; }
+    .friso-imagem { height: 95px; }
 }
