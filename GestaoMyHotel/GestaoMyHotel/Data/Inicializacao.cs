@@ -57,7 +57,7 @@ public static class Inicializacao
 
         await CriaContaDemonstracaoAsync(
             userManager, "77513c9e-6e32-4c1e-95e7-67aa5b3bfe06",
-            "cliente@myhotels.pt", "Ana", "Silva",
+            "ana.silva@myhotels.pt", "Ana", "Silva",
             EstadoUtilizador.Activo, "Cliente",
             new Morada { Rua = "Rua de Santa Catarina 50", Localidade = "Bonfim", Cidade = "Porto", CodigoPostal = "4000-442", Pais = "Portugal" },
             "910000003", 200022229,
@@ -65,7 +65,7 @@ public static class Inicializacao
 
         await CriaContaDemonstracaoAsync(
             userManager, "697fc63f-f8da-4a4e-9a1f-44025647c997",
-            "cliente2@myhotels.pt", "Bruno", "Costa",
+            "bruno.costa@myhotels.pt", "Bruno", "Costa",
             EstadoUtilizador.Activo, "Cliente",
             new Morada { Rua = "Rua Augusta 20", Localidade = "Baixa", Cidade = "Lisboa", CodigoPostal = "1100-053", Pais = "Portugal" },
             "910000004", 200033336,
@@ -106,7 +106,7 @@ public static class Inicializacao
         long? nif,
         DateTime? dataRegisto)
     {
-        var utilizador = await userManager.FindByEmailAsync(email);
+        var utilizador = await userManager.FindByIdAsync(id) ?? await userManager.FindByEmailAsync(email);
 
         if (utilizador is null)
         {
@@ -131,6 +131,26 @@ public static class Inicializacao
                 throw new InvalidOperationException(
                     $"Não foi possível criar a conta de demonstração {email}: " +
                     string.Join("; ", criacao.Errors.Select(e => e.Description)));
+        }
+
+        // Mantém sincronizados o email e o nome de utilizador das contas existentes.
+        // Isto também migra as contas antigas do conjunto de demonstração.
+        if (!string.Equals(utilizador.Email, email, StringComparison.OrdinalIgnoreCase))
+        {
+            var alteracaoEmail = await userManager.SetEmailAsync(utilizador, email);
+            if (!alteracaoEmail.Succeeded)
+                throw new InvalidOperationException(
+                    $"Não foi possível atualizar o email da conta {id}: " +
+                    string.Join("; ", alteracaoEmail.Errors.Select(e => e.Description)));
+        }
+
+        if (!string.Equals(utilizador.UserName, email, StringComparison.OrdinalIgnoreCase))
+        {
+            var alteracaoNomeUtilizador = await userManager.SetUserNameAsync(utilizador, email);
+            if (!alteracaoNomeUtilizador.Succeeded)
+                throw new InvalidOperationException(
+                    $"Não foi possível atualizar o nome de utilizador da conta {id}: " +
+                    string.Join("; ", alteracaoNomeUtilizador.Errors.Select(e => e.Description)));
         }
 
         if (!await userManager.IsInRoleAsync(utilizador, perfil))
@@ -248,8 +268,8 @@ public static class Inicializacao
     // Os números fixos tornam a operação segura quando a aplicação arranca repetidamente.
     private static async Task CriaReservasDemonstracaoAsync(ApplicationDbContext context)
     {
-        var ana = await context.Users.FirstAsync(u => u.Email == "cliente@myhotels.pt");
-        var bruno = await context.Users.FirstAsync(u => u.Email == "cliente2@myhotels.pt");
+        var ana = await context.Users.FirstAsync(u => u.Email == "ana.silva@myhotels.pt");
+        var bruno = await context.Users.FirstAsync(u => u.Email == "bruno.costa@myhotels.pt");
         var alojamentos = await context.Alojamentos
             .Include(a => a.Hotel)
             .Include(a => a.Categoria)
