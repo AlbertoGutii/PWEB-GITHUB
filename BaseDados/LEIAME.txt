@@ -1,25 +1,79 @@
 BASE DE DADOS MyHotels
+======================
 
-MÉTODO RECOMENDADO — Entity Framework Core
-1. Abrir a solução MyHotel.sln no Visual Studio.
-2. Confirmar que GestaoMyHotel é o projeto de arranque e que a ligação DefaultConnection aponta para (localdb)\MSSQLLocalDB.
-3. Na Consola do Gestor de Pacotes, selecionar GestaoMyHotel como projeto predefinido e executar Update-Database.
-4. Arrancar GestaoMyHotel. No primeiro arranque, a aplicação cria os perfis, contas, hotéis, categorias, alojamentos, imagens e reservas de demonstração que ainda não existam.
+Base de dados: MyHotelsPWeb
+SGBD: Microsoft SQL Server LocalDB
+Versao do Entity Framework Core: 8.0.31
+
+CONTEUDO DESTA PASTA
+--------------------
+- MyHotelsPWeb.sql: script SQL completo para criar a estrutura e inserir os dados
+  de demonstracao atuais, incluindo imagens, utilizadores, hoteis, alojamentos,
+  reservas e respetivas linhas.
+- criar-base-de-dados.cmd: executa o script SQL no SQL Server LocalDB e, se
+  terminar sem erros, cria o ficheiro de backup MyHotelsPWeb.bak nesta pasta.
+- MyHotelsPWeb.bak: e gerado localmente depois de executar o ficheiro CMD.
+  Nao e criado pelo GitHub nem pelo script C#; deve ser incluido manualmente
+  no ZIP final depois de ser gerado.
+
+METODO RECOMENDADO — ENTITY FRAMEWORK CORE
+------------------------------------------
+1. Abrir a solucao MyHotel.sln no Visual Studio.
+2. Confirmar que GestaoMyHotel e o projeto de arranque e que a ligacao
+   DefaultConnection aponta para (localdb)\\MSSQLLocalDB.
+3. Na Consola do Gestor de Pacotes, selecionar GestaoMyHotel como projeto
+   predefinido e executar Update-Database.
+4. Arrancar GestaoMyHotel. O Program.cs aplica automaticamente as migracoes
+   pendentes. Em seguida, Inicializacao.cs cria os perfis, contas, categorias,
+   hoteis, alojamentos, imagens e reservas de demonstracao que ainda nao existam.
 5. Arrancar RESTfulAPI e depois o frontend MyHotels.
 
-MÉTODO ALTERNATIVO — script SQL
-1. Requer SQL Server LocalDB, sqlcmd e Visual Studio 2022.
-2. Executar criar-base-de-dados.cmd. Cria MyHotelsPWeb e gera MyHotelsPWeb.bak nesta pasta.
-3. Se a base já existir, o script não a altera. Para recriar os dados, eliminar primeiro MyHotelsPWeb no SQL Server Object Explorer com "Close existing connections".
-4. O ficheiro MyHotelsPWeb.sql contém o mesmo conjunto de dados de demonstração, incluindo as imagens e as contas de teste.
+METODO ALTERNATIVO — SCRIPT SQL + BACKUP
+----------------------------------------
+Requisitos: Windows, SQL Server LocalDB (MSSQLLocalDB) e sqlcmd.
 
-CONTAS DE DEMONSTRAÇÃO (palavra-passe: Is3C..00)
-  admin@localhost.com     Admin, Activo
-  gestor@myhotels.pt      Gestor, Activo
-  cliente@myhotels.pt     Cliente, Activo
-  cliente2@myhotels.pt    Cliente, Activo
-  pendente@myhotels.pt    Cliente, Pendente
-  cliente@localhost.com   Cliente, Pendente
-  funcionario@localhost.com Gestor, Pendente
+1. Fechar a aplicacao e confirmar que o SQL Server LocalDB esta instalado.
+2. Se ja existir uma base MyHotelsPWeb, o script nao a substitui. Para criar
+   uma copia limpa, eliminar primeiro essa base de dados no SQL Server Object
+   Explorer, fechando as ligacoes existentes.
+3. Executar criar-base-de-dados.cmd (duplo clique).
+4. O ficheiro executa MyHotelsPWeb.sql e, apenas se a execucao terminar com
+   sucesso, executa BACKUP DATABASE e cria MyHotelsPWeb.bak nesta pasta.
+5. Confirmar que MyHotelsPWeb.bak existe e tem tamanho superior a zero.
+6. Para entregar o projeto, copiar/incluir MyHotelsPWeb.bak no ZIP, dentro da
+   pasta BaseDados, juntamente com os restantes ficheiros.
 
-A inicialização C# preserva contas já existentes e não altera o estado de uma conta que tenha sido aprovada manualmente.
+IMPORTANTE:
+- O script SQL cria uma base de dados nova; nao atualiza uma base ja existente.
+- O metodo Entity Framework Core e o metodo SQL sao alternativas para preparar
+  a base de dados. Nao e necessario executar os dois sobre a mesma base.
+- O backup .bak e um ficheiro binario gerado pelo SQL Server na maquina onde
+  o CMD e executado. Nao basta descarregar o repositorio para o obter.
+
+CONTAS DE DEMONSTRACAO
+----------------------
+Palavra-passe das contas de demonstracao: Is3C..00
+
+  admin@localhost.com       Administrador Local — Admin, Activo
+  gestor@myhotels.pt        Gonçalo Gestor — Gestor, Activo
+  ana.silva@myhotels.pt     Ana Silva — Cliente, Activo
+  bruno.costa@myhotels.pt   Bruno Costa — Cliente, Activo
+  pendente@myhotels.pt      Carla Santos — Cliente, Pendente
+  cliente@localhost.com     Cliente Demonstracao — Cliente, Pendente
+  funcionario@localhost.com Funcionario Demonstracao — Gestor, Pendente
+
+As contas pendentes existem para demonstrar o processo de aprovacao. A conta
+de funcionario pendente tem o perfil Gestor, mas ainda nao esta ativa.
+
+DADOS DE DEMONSTRACAO
+---------------------
+- 4 hoteis/aparthoteis (incluindo um inativo).
+- 4 categorias de alojamento (incluindo uma inativa).
+- 8 alojamentos (incluindo dois indisponiveis para reserva).
+- 7 reservas de demonstracao, associadas a Ana Silva e Bruno Costa.
+- As reservas incluem varios estados e as respetivas linhas de alojamento.
+
+A inicializacao C# e idempotente: cria os registos em falta, preserva os dados
+ja existentes e sincroniza os emails/nomes de utilizador das contas de
+demonstracao identificadas pelos respetivos IDs fixos. Nao altera manualmente
+o estado de aprovacao de uma conta ja existente.
